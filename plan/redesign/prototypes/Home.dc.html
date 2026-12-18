@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DevCore home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.dk{--bg:#0B0D10;--s1:#111418;--s2:#171B21;--s3:#1E232B;--ln:#232830;--ln2:#323945;--ink:#ECEEF1;--ink2:#A6ADB8;--ink3:#868E9B;--acc:#4CB8EA;--acc2:#0E2A3A;--on-acc:#03131D;--hit:#3DD68C;--hitbg:#0F2A1D;--miss:#F5A524;--missbg:#2E2210;--clay:inset 0 1px 0 rgba(255,255,255,.07),0 1px 1px rgba(0,0,0,.5),0 8px 18px -8px rgba(0,0,0,.7);--press:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.04)}
+.lt{--bg:#F4F5F7;--s1:#FFFFFF;--s2:#EDEFF2;--s3:#E4E7EB;--ln:#DFE3E8;--ln2:#C7CDD6;--ink:#0D1015;--ink2:#454D5A;--ink3:#5E6673;--acc:#0A6FA8;--acc2:#E1F0F8;--on-acc:#FFFFFF;--hit:#12784A;--hitbg:#E2F4EA;--miss:#9A5600;--missbg:#FBEFD9;--clay:inset 0 1px 0 #fff,0 1px 2px rgba(15,23,42,.10),0 6px 14px -8px rgba(15,23,42,.30);--press:inset 0 2px 4px rgba(15,23,42,.14)}
+.bp{background-image:radial-gradient(var(--ln2) 1px,transparent 1px);background-size:22px 22px}
+.nd:hover,.nd:focus-visible{border-color:var(--ink3)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:inherit;text-decoration:none}
+.lg td,.lg th{border-bottom:1px solid var(--ln);padding:12px 16px 12px 0;text-align:left;font-weight:400;vertical-align:middle}
+.lg{border-collapse:separate;border-spacing:0;overflow:clip}
+</style>
+</helmet>
+<div class="{{t}}" style="background: var(--bg); color: var(--ink); font-family: Geist, system-ui, sans-serif; font-size: 15px; line-height: 1.55; min-height: 100%">
+
+<header style="display: flex; align-items: center; gap: 28px; padding: 0 32px; height: 56px; border-bottom: 1px solid var(--ln); flex-wrap: wrap">
+<a href="#" style="display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; font-size: 15px"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3"></rect><path d="M6 13l3-6 2 4 1.5-2L14 13"></path></svg>DevCore</a>
+<nav aria-label="Primary" style="display: flex; gap: 22px; font-size: 14px; color: var(--ink2)">
+<a href="#" aria-current="page" style="color: var(--ink)">Landscape</a><a href="#">Modules</a><a href="#">Field guides</a><a href="#">Drills</a>
+</nav>
+<div style="margin-left: auto; display: flex; gap: 10px; align-items: center">
+<button type="button" style="font: inherit; font-size: 13px; height: 34px; width: 260px; padding: 0 10px; border: 1px solid var(--ln); border-radius: 8px; background: var(--s1); color: var(--ink3); display: flex; align-items: center; gap: 8px; box-shadow: var(--press)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg>Jump to a unit, term or error<kbd style="margin-left: auto; font-family: 'Geist Mono', monospace; font-size: 11px; border: 1px solid var(--ln2); border-radius: 4px; padding: 0 5px">⌘K</kbd></button>
+<button type="button" aria-label="Switch to light theme" style="height: 34px; width: 34px; border: 1px solid var(--ln); border-radius: 8px; background: var(--s2); color: var(--ink2); box-shadow: var(--clay); display: grid; place-items: center"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 116.5 3a4.5 4.5 0 006.5 6.5z"></path></svg></button>
+</div>
+</header>
+
+<main style="max-width: 1376px; margin: 0 auto; padding: 56px 32px 80px; display: flex; flex-direction: column; gap: 56px">
+
+<section style="display: flex; gap: 48px; align-items: stretch; flex-wrap: wrap">
+<div style="flex: 999 1 560px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; min-width: 0">
+<p style="margin: 0; font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--ink3)">SAT 19 DEC · 3 OF 96 LEVELS PROVED · 1 MODULE LIVE, 7 PLANNED</p>
+<h1 style="margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 96px; line-height: .92; letter-spacing: -.025em">Learn how the tools <i style="color: var(--acc)">really</i> work.</h1>
+<p style="margin: 0; color: var(--ink2); font-size: 17px; max-width: 520px">Start from a real problem, play with the mechanism, break it, fix it. Every topic goes from basics to senior level.</p>
+</div>
+
+<a href="DockerModule.dc.html" aria-label="Resume: Why does every build reinstall everything? Level 2" style="flex: 1 1 400px; border: 1px solid var(--ln); border-radius: 10px; background: var(--s1); display: flex; flex-direction: column; overflow: hidden">
+<div class="bp" style="padding: 20px 22px 18px; border-bottom: 1px solid var(--ln); display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px; font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--ink2)"><span style="width: 8px; height: 8px; border-radius: 2px; background: #4CB8EA"></span>DOCKER / IMAGES &amp; BUILDS<span style="margin-left: auto; color: var(--ink3)">2 DAYS AGO</span></div>
+<span style="font-family: 'Instrument Serif', serif; font-size: 34px; line-height: 1.05">Why does every build reinstall everything?</span>
+<span style="color: var(--ink2); font-size: 14px">A one-line change reinstalls every dependency</span>
+</div>
+<div style="padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: var(--hit)"></span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--hit)">L1 ✓</code></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: var(--acc)"></span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--acc)">L2 NEXT</code></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: var(--ln2)"></span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">L3</code></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: var(--ln2)"></span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">L4</code></div>
+</div>
+<div style="display: flex; align-items: center; gap: 16px">
+<span style="font-size: 14px; color: var(--ink2); flex: 1">Next: order a Dockerfile for cache hits; <code style="font-family: 'Geist Mono', monospace; font-size: 13px">.dockerignore</code>; stale <code style="font-family: 'Geist Mono', monospace; font-size: 13px">apt-get update</code></span>
+<span style="font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 8px; background: var(--acc); color: var(--on-acc); box-shadow: var(--clay); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap">Resume L2<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span>
+</div>
+</div>
+</a>
+</section>
+
+<section aria-labelledby="land" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap">
+<h2 id="land" style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em">Technology landscape</h2>
+<span style="color: var(--ink2); font-size: 14px">Lines are prerequisites from each module plan. Pick a node to open it.</span>
+<span style="margin-left: auto; display: flex; gap: 18px; font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)"><span>━ live</span><span>┅ planned</span><span>→ depends on</span></span>
+</div>
+<div class="bp" style="position: relative; height: 460px; border: 1px solid var(--ln); border-radius: 10px; background-color: var(--s1); overflow: hidden">
+<div style="position: absolute; inset: 0 0 auto 0; display: grid; grid-template-columns: 18% 22% 36% 24%; border-bottom: 1px solid var(--ln); font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3); background: var(--s1)">
+<span style="padding: 10px 16px">LANGUAGES</span><span style="padding: 10px 16px; border-left: 1px solid var(--ln)">BACKEND · AI</span><span style="padding: 10px 16px; border-left: 1px solid var(--ln)">INFRASTRUCTURE</span><span style="padding: 10px 16px; border-left: 1px solid var(--ln)">DATA</span>
+</div>
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<path d="M15.7 52 L20 31" stroke="#868E9B" stroke-width="1.2" stroke-dasharray="4 4" fill="none" vector-effect="non-scaling-stroke"></path>
+<path d="M15.7 56 L20 78" stroke="#868E9B" stroke-width="1.2" stroke-dasharray="4 4" fill="none" vector-effect="non-scaling-stroke"></path>
+<path d="M58 44 L66 34" stroke="#4CB8EA" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"></path>
+<path d="M87 61 L87 74" stroke="#868E9B" stroke-width="1.2" stroke-dasharray="4 4" fill="none" vector-effect="non-scaling-stroke"></path>
+</svg>
+
+<a class="nd" href="#" aria-label="Python, planned" style="position: absolute; left: 2%; top: 47%; width: 180px; padding: 12px 14px; border: 1px dashed var(--ln2); border-radius: 8px; background: var(--bg); display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 8px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 2px; background: #E8B04B"></span>Python</span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">notebook · planned</code></a>
+
+<a class="nd" href="#" aria-label="Flask and FastAPI, planned" style="position: absolute; left: 20%; top: 24%; width: 190px; padding: 12px 14px; border: 1px dashed var(--ln2); border-radius: 8px; background: var(--bg); display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 8px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 2px; background: #4FC7C0"></span>Flask / FastAPI</span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">wire · needs Python</code></a>
+
+<a class="nd" href="#" aria-label="AI track, planned" style="position: absolute; left: 20%; top: 72%; width: 190px; padding: 12px 14px; border: 1px dashed var(--ln2); border-radius: 8px; background: var(--bg); display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 8px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 2px; background: #D88BE6"></span>AI track</span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">bench · needs Python</code></a>
+
+<a class="nd" href="#" aria-label="Git and GitHub, planned" style="position: absolute; left: 42%; top: 17%; width: 180px; padding: 12px 14px; border: 1px dashed var(--ln2); border-radius: 8px; background: var(--bg); display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 8px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 2px; background: #F0734A"></span>Git &amp; GitHub</span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">graph · planned</code></a>
+
+<a class="nd" href="DockerModule.dc.html" aria-label="Docker, live, 24 units" style="position: absolute; left: 41%; top: 44%; width: 300px; padding: 16px 18px; border: 1.5px solid #4CB8EA; border-radius: 10px; background: var(--bg); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 0 0 6px rgba(76,184,234,.10)">
+<span style="display: flex; align-items: center; gap: 8px"><span style="font-family: 'Instrument Serif', serif; font-size: 34px; line-height: 1">Docker</span><code style="margin-left: auto; font-family: 'Geist Mono', monospace; font-size: 11px; color: #4CB8EA">LIVE · THE LAB</code></span>
+<span style="display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px">
+<sc-for list="{{ticks}}" as="k" hint-placeholder-count="24"><span style="height: 14px; border-radius: 1px; background: {{k.c}}"></span></sc-for>
+</span>
+<code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink2)">24 units · 3 / 96 levels · 10 parts</code>
+</a>
+
+<a class="nd" href="#" aria-label="Kubernetes, planned, needs Docker" style="position: absolute; left: 64%; top: 22%; width: 190px; padding: 12px 14px; border: 1px dashed var(--ln2); border-radius: 8px; background: var(--bg); display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 8px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 2px; background: #8E9BFF"></span>Kubernetes</span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">control room · needs Docker</code></a>
+
+<a class="nd" href="#" aria-label="MongoDB, planned" style="position: absolute; left: 80%; top: 49%; width: 180px; padding: 12px 14px; border: 1px dashed var(--ln2); border-radius: 8px; background: var(--bg); display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 8px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 2px; background: #79C88A"></span>MongoDB</span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">archive · planned</code></a>
+
+<a class="nd" href="#" aria-label="Elasticsearch, planned" style="position: absolute; left: 80%; top: 74%; width: 180px; padding: 12px 14px; border: 1px dashed var(--ln2); border-radius: 8px; background: var(--bg); display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 8px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 2px; background: #E4789A"></span>Elasticsearch</span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">index · links MongoDB</code></a>
+</div>
+</section>
+
+<section style="display: flex; gap: 48px; flex-wrap: wrap">
+<div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em">Docker ledger</h2>
+<div style="overflow-x: auto">
+<table class="lg" style="width: 100%; font-size: 14px">
+<thead><tr>
+<th scope="col" style="width: 34%; font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">PART</th>
+<th scope="col" style="width: 12%; font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">UNITS</th>
+<th scope="col" style="width: 38%; font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">LEVELS PROVED</th>
+<th scope="col" style="width: 16%; font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3); text-align: right">STATE</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 500">Why containers</th><td style="font-family: 'Geist Mono', monospace; color: var(--ink2)">2</td><td><div style="height: 6px; border-radius: 3px; background: var(--s3)"><div style="height: 6px; width: 25%; border-radius: 3px; background: var(--hit)"></div></div></td><td style="text-align: right; font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--hit)">2 / 8</td></tr>
+<tr><th scope="row" style="font-weight: 500">A container is a process</th><td style="font-family: 'Geist Mono', monospace; color: var(--ink2)">2</td><td><div style="height: 6px; border-radius: 3px; background: var(--s3)"></div></td><td style="text-align: right; font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--ink3)">0 / 8</td></tr>
+<tr><th scope="row" style="font-weight: 500">Images &amp; builds</th><td style="font-family: 'Geist Mono', monospace; color: var(--ink2)">4</td><td><div style="height: 6px; border-radius: 3px; background: var(--s3)"><div style="height: 6px; width: 6.25%; border-radius: 3px; background: var(--acc)"></div></div></td><td style="text-align: right; font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--acc)">1 / 16 · in progress</td></tr>
+<tr><th scope="row" style="font-weight: 500">Running &amp; stopping</th><td style="font-family: 'Geist Mono', monospace; color: var(--ink2)">3</td><td><div style="height: 6px; border-radius: 3px; background: var(--s3)"></div></td><td style="text-align: right; font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--ink3)">0 / 12</td></tr>
+<tr><th scope="row" style="font-weight: 500">Networking · Storage · Resources · Security · Compose · Capstone</th><td style="font-family: 'Geist Mono', monospace; color: var(--ink2)">13</td><td><div style="height: 6px; border-radius: 3px; background: var(--s3)"></div></td><td style="text-align: right; font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--ink3)">0 / 52</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em">Practice</h2>
+<a href="#" style="display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--ln)"><span style="font-family: 'Instrument Serif', serif; font-size: 36px; line-height: 1">109</span><span style="display: flex; flex-direction: column"><b style="font-weight: 600">Interview drill</b><span style="font-size: 13px; color: var(--ink2)">Questions taken from every unit's checks</span></span><span aria-hidden="true" style="color: var(--ink3)">→</span></a>
+<a href="#" style="display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--ln)"><span style="font-family: 'Instrument Serif', serif; font-size: 36px; line-height: 1">25</span><span style="display: flex; flex-direction: column"><b style="font-weight: 600">Field guide</b><span style="font-size: 13px; color: var(--ink2)">Recorded error messages, first check, unit</span></span><span aria-hidden="true" style="color: var(--ink3)">→</span></a>
+<a href="#" style="display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--ln)"><span style="font-family: 'Instrument Serif', serif; font-size: 36px; line-height: 1">35</span><span style="display: flex; flex-direction: column"><b style="font-weight: 600">Glossary</b><span style="font-size: 13px; color: var(--ink2)">Every Docker term, what it is and why it exists</span></span><span aria-hidden="true" style="color: var(--ink3)">→</span></a>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1440,"height":1510}}'>
+class Component extends DCLogic {
+renderVals() {
+const done = [0, 1, 4];
+const now = 4;
+const ticks = Array.from({ length: 24 }, (_, i) => ({ c: done.includes(i) ? (i === now ? 'var(--acc)' : 'var(--hit)') : 'var(--s3)' }));
+return { t: (this.props.theme ?? 'dark') === 'light' ? 'lt' : 'dk', ticks };
+}
+}
+</script>
+</body>
+</html>

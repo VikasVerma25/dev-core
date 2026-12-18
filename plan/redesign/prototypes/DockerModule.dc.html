@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Docker module overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.dk{--bg:#0B0D10;--s1:#111418;--s2:#171B21;--s3:#1E232B;--ln:#232830;--ln2:#323945;--ink:#ECEEF1;--ink2:#A6ADB8;--ink3:#868E9B;--acc:#4CB8EA;--acc2:#0E2A3A;--on-acc:#03131D;--hit:#3DD68C;--hitbg:#0F2A1D;--clay:inset 0 1px 0 rgba(255,255,255,.07),0 1px 1px rgba(0,0,0,.5),0 8px 18px -8px rgba(0,0,0,.7);--press:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.04)}
+.lt{--bg:#F4F5F7;--s1:#FFFFFF;--s2:#EDEFF2;--s3:#E4E7EB;--ln:#DFE3E8;--ln2:#C7CDD6;--ink:#0D1015;--ink2:#454D5A;--ink3:#5E6673;--acc:#0A6FA8;--acc2:#E1F0F8;--on-acc:#FFFFFF;--hit:#12784A;--hitbg:#E2F4EA;--clay:inset 0 1px 0 #fff,0 1px 2px rgba(15,23,42,.10),0 6px 14px -8px rgba(15,23,42,.30);--press:inset 0 2px 4px rgba(15,23,42,.14)}
+.bp{background-image:radial-gradient(var(--ln2) 1px,transparent 1px);background-size:20px 20px}
+.sp:hover,.sp:focus-visible{border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div class="{{t}}" style="background: var(--bg); color: var(--ink); font-family: Geist, system-ui, sans-serif; font-size: 15px; line-height: 1.55; min-height: 100%">
+
+<header style="display: flex; align-items: center; gap: 20px; padding: 0 32px; height: 56px; border-bottom: 1px solid var(--ln); flex-wrap: wrap">
+<a href="Home.dc.html" style="display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3"></rect><path d="M6 13l3-6 2 4 1.5-2L14 13"></path></svg>DevCore</a>
+<span style="color: var(--ink3)">/</span>
+<span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 2px; background: #4CB8EA"></span>Docker</span>
+<nav aria-label="Module" style="display: flex; gap: 4px; margin-left: 12px; font-size: 14px">
+<a href="#" aria-current="page" style="padding: 6px 10px; border-radius: 6px; background: var(--s3); color: var(--ink)">Overview</a><a href="#" style="padding: 6px 10px; color: var(--ink2)">Glossary</a><a href="#" style="padding: 6px 10px; color: var(--ink2)">Interview drill</a><a href="#" style="padding: 6px 10px; color: var(--ink2)">Field guide</a>
+</nav>
+<div style="margin-left: auto; display: flex; gap: 10px">
+<button type="button" style="font: inherit; font-size: 13px; height: 34px; width: 220px; padding: 0 10px; border: 1px solid var(--ln); border-radius: 8px; background: var(--s1); color: var(--ink3); display: flex; align-items: center; gap: 8px; box-shadow: var(--press)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg>Search Docker<kbd style="margin-left: auto; font-family: 'Geist Mono', monospace; font-size: 11px; border: 1px solid var(--ln2); border-radius: 4px; padding: 0 5px">⌘K</kbd></button>
+<button type="button" aria-label="Switch to dark theme" style="height: 34px; width: 34px; border: 1px solid var(--ln); border-radius: 8px; background: var(--s2); color: var(--ink2); box-shadow: var(--clay); display: grid; place-items: center"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"></path></svg></button>
+</div>
+</header>
+
+<main style="max-width: 1376px; margin: 0 auto; padding: 48px 32px 80px; display: flex; flex-direction: column; gap: 48px">
+
+<section style="display: flex; gap: 40px; align-items: flex-end; flex-wrap: wrap; border-bottom: 1px solid var(--ln); padding-bottom: 32px">
+<div style="flex: 999 1 560px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<p style="margin: 0; font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--ink3)">INFRASTRUCTURE · MODULE 01 · THE LAB</p>
+<h1 style="margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 128px; line-height: .85; letter-spacing: -.03em">Docker</h1>
+<p style="margin: 8px 0 0; font-size: 19px; color: var(--ink2)">From “what is a container” to debugging them in production.</p>
+</div>
+<div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ln)">
+<div style="padding: 10px 0; display: flex; flex-direction: column"><span style="font-family: 'Instrument Serif', serif; font-size: 34px; line-height: 1.1">24</span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">UNITS</code></div>
+<div style="padding: 10px 0; display: flex; flex-direction: column"><span style="font-family: 'Instrument Serif', serif; font-size: 34px; line-height: 1.1">10</span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">PARTS</code></div>
+<div style="padding: 10px 0; display: flex; flex-direction: column"><span style="font-family: 'Instrument Serif', serif; font-size: 34px; line-height: 1.1">35</span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">TERMS</code></div>
+<div style="padding: 10px 0; display: flex; flex-direction: column"><span style="font-family: 'Instrument Serif', serif; font-size: 34px; line-height: 1.1">29.10</span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">RECORDED ON</code></div>
+</div>
+<a href="BuildCacheUnit.dc.html" style="align-self: flex-start; font-size: 14px; font-weight: 600; height: 42px; padding: 0 18px; border-radius: 8px; background: var(--acc); color: var(--on-acc); box-shadow: var(--clay); display: inline-flex; align-items: center; gap: 10px">Resume · Build cache L2<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+</div>
+</section>
+
+<section aria-labelledby="mech" style="display: flex; gap: 24px; flex-wrap: wrap">
+<div style="flex: 999 1 720px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; gap: 14px"><h2 id="mech" style="margin: 0; font-size: 22px; font-weight: 600">The mechanism</h2><span style="font-size: 14px; color: var(--ink2)">Every part of the host is a door into the unit that explains it.</span></div>
+<div class="bp" style="border: 1px solid var(--ln); border-radius: 10px; background-color: var(--s1); padding: 16px">
+<div role="group" aria-label="Map of a Docker host" style="position: relative; width: 100%; aspect-ratio: 900 / 450">
+<div style="position: absolute; left: 2.2%; top: 4.4%; width: 75.6%; height: 93.3%; border: 1.5px solid var(--ln2); border-radius: 14px; background: var(--bg)"></div>
+<code style="position: absolute; left: 4.4%; top: 6%; font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">YOUR MACHINE · THE DOCKER HOST</code>
+<div style="position: absolute; left: 3.3%; top: 80%; width: 73.4%; height: 15.5%; border-top: 1px dashed var(--ln2)"></div>
+<code style="position: absolute; left: 4.4%; top: 81%; font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">LINUX KERNEL</code>
+<div style="position: absolute; left: 77.8%; top: 36.5%; width: 4.4%; border-top: 1.5px dashed var(--ink3)"></div>
+<sc-for list="{{spots}}" as="s" hint-placeholder-count="12">
+<a class="sp" href="{{s.href}}" aria-label="{{s.aria}}" style="position: absolute; left: {{s.l}}; top: {{s.tp}}; width: {{s.w}}; height: {{s.h}}; box-sizing: border-box; border: {{s.border}}; border-radius: 8px; background: {{s.bg}}; padding: 6px 10px; display: flex; flex-direction: column; justify-content: {{s.jc}}; overflow: hidden">
+<b style="font-size: 13px; font-weight: 600; line-height: 1.2; color: {{s.ink}}">{{s.label}}</b>
+<span style="font-size: 11px; color: var(--ink2); line-height: 1.3">{{s.sub}}</span>
+</a>
+</sc-for>
+</div>
+</div>
+</div>
+
+<aside aria-label="Selected part" style="flex: 1 1 340px; border: 1px solid var(--ln); border-radius: 10px; background: var(--s1); display: flex; flex-direction: column">
+<div style="padding: 18px 20px; border-bottom: 1px solid var(--ln); display: flex; flex-direction: column; gap: 6px">
+<code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--acc)">SELECTED · IMAGES</code>
+<span style="font-family: 'Instrument Serif', serif; font-size: 32px; line-height: 1">Stacks of layers</span>
+<span style="font-size: 14px; color: var(--ink2)">Opens 4 units in Images &amp; builds. Feeds Storage, Security and the capstone.</span>
+</div>
+<div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px"><b style="font-size: 15px; font-weight: 600">Why does every build reinstall everything?</b></div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<li style="display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px"><code style="font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--hit)">L1 ✓</code><span style="font-size: 13px; color: var(--ink2)">Layers and the build cache; the cascade after the first miss</span></li>
+<li style="display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px"><code style="font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--acc)">L2 →</code><span style="font-size: 13px; color: var(--ink)">Order a Dockerfile for cache hits; .dockerignore; stale apt-get update</span></li>
+<li style="display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px"><code style="font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--ink3)">L3</code><span style="font-size: 13px; color: var(--ink2)">CI runners with empty caches; persisting the cache</span></li>
+<li style="display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px"><code style="font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--ink3)">L4</code><span style="font-size: 13px; color: var(--ink2)">Cache keys, whiteouts, multi-stage builds; interview questions</span></li>
+</ol>
+<div style="border-top: 1px solid var(--ln); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+<a href="#" style="display: flex; justify-content: space-between"><span>What is inside an image</span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">needs build cache</code></a>
+<a href="#" style="display: flex; justify-content: space-between"><span>Secrets in images</span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">needs build cache</code></a>
+<a href="#" style="display: flex; justify-content: space-between"><span>exec format error</span><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">needs image anatomy</code></a>
+</div>
+</div>
+</aside>
+</section>
+
+<section aria-labelledby="route" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap"><h2 id="route" style="margin: 0; font-size: 22px; font-weight: 600">The route</h2><span style="font-size: 14px; color: var(--ink2)">Ten parts. Each needs the parts named under it; every unit climbs L1 → L4.</span><span style="margin-left: auto; display: flex; gap: 16px; font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)"><span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--hit); margin-right: 6px"></span>proved</span><span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--acc); margin-right: 6px"></span>next</span><span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--s3); margin-right: 6px"></span>open</span></span></div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--ln)">
+<sc-for list="{{parts}}" as="p" hint-placeholder-count="10">
+<div style="padding: 0 18px 22px 0; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--ln)">
+<div style="display: flex; align-items: center; gap: 0; height: 28px; margin-top: -1px"><span style="width: 12px; height: 12px; border-radius: 50%; border: 2px solid {{p.dot}}; background: {{p.fill}}; flex: none"></span><span style="flex: 1; height: 2px; background: {{p.line}}"></span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><code style="font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--ink3)">{{p.n}} · {{p.needs}}</code><b style="font-size: 16px; font-weight: 600; letter-spacing: -.01em">{{p.name}}</b></div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{p.units}}" as="u" hint-placeholder-count="2">
+<li><a href="{{u.href}}" style="display: flex; flex-direction: column; gap: 5px; padding: 8px 10px; margin-left: -10px; border-radius: 6px; background: {{u.bg}}"><span style="font-size: 13px; line-height: 1.35; font-weight: {{u.fw}}">{{u.title}}</span><span style="display: grid; grid-template-columns: repeat(4, 18px); gap: 3px"><span style="height: 3px; border-radius: 1px; background: {{u.r1}}"></span><span style="height: 3px; border-radius: 1px; background: {{u.r2}}"></span><span style="height: 3px; border-radius: 1px; background: {{u.r3}}"></span><span style="height: 3px; border-radius: 1px; background: {{u.r4}}"></span></span></a></li>
+</sc-for>
+</ol>
+</div>
+</sc-for>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":1710}}'>
+class Component extends DCLogic {
+renderVals() {
+const pct = (v, d) => (v / d * 100).toFixed(2) + '%';
+const raw = [
+['build-cache', 40, 130, 200, 140, 'Images', 'stacks of layers', 'sel'],
+['docker-run-trace', 40, 50, 150, 54, 'docker CLI', 'you type here'],
+['docker-run-trace', 210, 50, 470, 54, 'Docker Engine → containerd → runc', 'what starts containers'],
+['container-is-a-process', 270, 130, 195, 140, 'Container: tally-api', 'just a process'],
+['memory-limits', 485, 130, 195, 140, 'Container: tally-worker', 'with limits'],
+['pid1-and-signals', 290, 214, 80, 40, 'PID 1', ''],
+['networking-basics', 270, 292, 410, 44, 'bridge network', 'ports · DNS'],
+['data-persistence', 40, 292, 200, 64, 'Volume', 'data that outlives containers'],
+['container-is-a-process', 40, 380, 200, 44, 'namespaces', '', 'k'],
+['memory-limits', 260, 380, 200, 44, 'cgroups', '', 'k'],
+['build-cache', 480, 380, 200, 44, 'overlayfs', '', 'k'],
+['image-anatomy', 740, 130, 140, 70, 'Registry', 'push · pull']
+];
+const spots = raw.map(([u, x, y, w, h, label, sub, kind]) => ({
+href: u === 'build-cache' ? 'BuildCacheUnit.dc.html' : '#', aria: label + ': opens ' + u,
+l: pct(x, 900), tp: pct(y, 450), w: pct(w, 900), h: pct(h, 450), label, sub,
+border: kind === 'sel' ? '1.5px solid var(--acc)' : '1px solid var(--ln2)',
+bg: kind === 'sel' ? 'var(--acc2)' : kind === 'k' ? 'var(--s2)' : 'var(--s1)',
+ink: kind === 'sel' ? 'var(--acc)' : 'var(--ink)', jc: h > 70 ? 'flex-start' : 'center'
+}));
+const proved = { 'orientation': 1, 'why-containers': 1, 'build-cache': 1 };
+const U = (id, title) => {
+const n = proved[id] || 0; const cur = id === 'build-cache';
+const r = (i) => i <= n ? 'var(--hit)' : (cur && i === n + 1 ? 'var(--acc)' : 'var(--s3)');
+return { title, href: cur ? 'BuildCacheUnit.dc.html' : '#', bg: cur ? 'var(--acc2)' : 'transparent', fw: cur ? 600 : 400, r1: r(1), r2: r(2), r3: r(3), r4: r(4) };
+};
+const P = (n, name, needs, units, state) => ({ n, name, needs, units,
+dot: state === 'done' ? 'var(--hit)' : state === 'now' ? 'var(--acc)' : 'var(--ln2)',
+fill: state === 'done' ? 'var(--hit)' : state === 'now' ? 'var(--acc)' : 'var(--bg)',
+line: state === 'done' ? 'var(--hit)' : 'var(--ln2)' });
+const parts = [
+P('01', 'Why containers', 'START', [U('orientation', 'What Docker is for'), U('why-containers', 'Works on my machine')], 'done'),
+P('02', 'A container is a process', 'NEEDS 01', [U('container-is-a-process', 'A container is just a process'), U('docker-run-trace', 'What happens on docker run')]),
+P('03', 'Images & builds', 'NEEDS 01', [U('build-cache', 'Why does every build reinstall everything?'), U('image-anatomy', 'What is inside an image'), U('build-secrets', 'Secrets in images'), U('multi-arch', 'exec format error')], 'now'),
+P('04', 'Running & stopping', 'NEEDS 01', [U('pid1-and-signals', 'The 10-second shutdown'), U('exit-codes-restarts', 'Restart loops'), U('logs', 'Disk full')]),
+P('05', 'Networking', 'NEEDS 02', [U('networking-basics', 'Can\u2019t reach my app'), U('service-discovery', 'Finding other containers'), U('published-ports-firewall', 'Exposed by accident')]),
+P('06', 'Storage', 'NEEDS 03', [U('data-persistence', 'Where did my data go?'), U('permissions', 'Permission denied'), U('crlf-entrypoint', 'The file that does not exist')]),
+P('07', 'Resources & limits', 'NEEDS 02', [U('memory-limits', 'Killed without a word'), U('cpu-limits', 'Slow at low CPU')]),
+P('08', 'Security', 'NEEDS 02 · 03', [U('container-security', 'How isolated is it?'), U('base-image-choice', 'Choosing a base image')]),
+P('09', 'Compose & production', 'NEEDS 05 · 08', [U('compose-startup-order', 'Not ready yet'), U('production-hygiene', 'Production readiness')]),
+P('10', 'Capstone', 'NEEDS 03 · 05 · 07', [U('friday-deploy', 'The Friday deploy')])
+];
+return { t: (this.props.theme ?? 'light') === 'light' ? 'lt' : 'dk', spots, parts };
+}
+}
+</script>
+</body>
+</html>
