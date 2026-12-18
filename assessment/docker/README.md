@@ -7,6 +7,17 @@ The reviewer here is also the learner, so the process is built to keep you hones
 keys, a rubric scores reasoning rather than recall, and the post-test uses new scenarios rather than repeated
 questions.
 
+## What this proves, and what it doesn't
+
+Passing this self-assessment shows that **you** understand the material. It does **not** show that the units work
+equally well for developers who are new to Docker, or who come to it with different backgrounds. You already know the
+project, wrote or reviewed its plans, and may know parts of Docker. You can't un-know any of that.
+
+So this assessment is a **necessary gate, not a sufficient one**. It catches wrong facts, gaps, and checks that test
+the wrong thing. It cannot catch explanations that are only clear to someone who already understands them. That needs
+learners new to the material (the learner test in `plan/stages/docker.md`), which stays open until people are
+available. Don't describe a passed self-assessment as "validated with learners".
+
 ## Files
 
 | File | Open when |
@@ -85,6 +96,6 @@ For each unit, compute **score ÷ maximum**. Do the same for each level (L1–L4
 | A concept scored 0 in the post-assessment after you did the unit | **The content is at fault until proven otherwise.** Review that section. |
 | Small gain from pre to post on a concept you didn't know | The explanation or the lab for it is not working. |
 
-**Gate for expanding the Docker module:** post-assessment passes, every concept-level weak area found in
+**Gate for expanding the Docker module** (a self-check, not proof the units work for other learners; see above): post-assessment passes, every concept-level weak area found in
 `self-review.md` has either been fixed in the content or explained, and the technical review (claim by claim against
 `modules/docker/research/notes.md`) is done.

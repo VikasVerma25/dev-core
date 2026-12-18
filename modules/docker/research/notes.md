@@ -1,7 +1,15 @@
 # Docker module — D0 research notes
 
-Accessed 2026-12-18. Source ids → `sources.yaml`. "Lab" = recorded run on the capture host
-(Docker 19.03.11 / API 1.40, runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off).
+Accessed 2026-12-18. Source ids → `sources.yaml`. Lab runs come from **two environments** on the same capture host;
+every lab claim names its source id, and the id says which environment it came from:
+
+| Env | Source ids | Engine | Details | Used for |
+|---|---|---|---|---|
+| **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/` (each has its own `env.txt` or capture script) |
+
+Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
+or it is labelled "Docker 19.03".
 Lab images were pulled for the runs and removed afterwards; only `devcore-*` containers were created, all removed.
 
 ## Summary of verdicts
@@ -39,7 +47,7 @@ Lab images were pulled for the runs and removed afterwards; only `devcore-*` con
 6. **M13 truth:** add firewalld: Docker docs say published ports bypass **ufw and firewalld** rules; mitigation is `DOCKER-USER` (iptables backend) or binding to `127.0.0.1`. The nftables backend (29.0+, experimental) has **no** `DOCKER-USER` chain.
 7. **M18 truth:** "…unless `condition: service_healthy` (needs a `healthcheck`) or `service_completed_successfully`."
 8. **Error index (§0.3):** `exec /entrypoint.sh: no such file or directory` gave **exit 1**, not 127, in the lab (runc 1.1.1) — do not group it with 127. `toomanyrequests` is the OCI `TOOMANYREQUESTS` code; Docker Hub body reads "You have reached your pull rate limit." Exit 139 = 128+SIGSEGV (convention, not a Docker-documented code).
-9. **D0 capture environment:** The capture host is cgroup v1, legacy builder default (19.03 < 23.0), no containerd image store, no nftables. C1 build-cache output, G1/G2 cgroup files (`memory.max`, `cpu.max`, `memory.events`, `cpu.stat`) and multi-platform labs must come from a current Engine (29.x) sandbox or docs, or be labelled "Docker 19.03 / cgroup v1". cgroup v1 is deprecated since 29.0.
+9. **D0 capture environment:** The capture host is cgroup v1, legacy builder default (19.03 < 23.0), no containerd image store, no nftables. C1 build-cache output, G1/G2 cgroup files (`memory.max`, `cpu.max`, `memory.events`, `cpu.stat`) and multi-platform labs must come from a current Engine (29.x) sandbox or docs, or be labelled "Docker 19.03 / cgroup v1". cgroup v1 is deprecated since 29.0. **Done:** the C1, A0 and D1 recordings now come from the 29.10.2 sandbox (`lab-dind29-*`).
 10. **Topics C1 (line 151):** cache key for COPY/ADD = checksum of file contents **and metadata** (e.g. permissions), mtime excluded — wording "content checksums" should add "+ metadata".
 11. **Topics line 169 (CI cache):** `registry`/`local`/`gha`/`inline` work with the default `docker` driver **only with the containerd image store**; otherwise use a `docker-container` builder. `s3`/`azblob` always need a non-default driver.
 
@@ -204,11 +212,17 @@ Lab images were pulled for the runs and removed afterwards; only `devcore-*` con
 
 ### Versions (as of 2026-12-18)
 - Latest Docker Engine: **29.10.2 (2026-12-10)**. 29.0.0 (2025-11-10): containerd store default on fresh installs; experimental nftables; **cgroup v1 deprecated** (support until at least May 2029); Docker Content Trust removed from CLI; daemon min API v1.44 (later lowered to v1.40 in 29.3.0 per release-note page summary — re-check before teaching). *Source:* docker-relnotes-29.
-- Capture host = Docker 19.03.11, API 1.40 — 6+ years behind; label recorded outputs accordingly.
+- Capture host engine = Docker 19.03.11, API 1.40 (6+ years behind): `lab-host-*` only. Learner-facing recordings use the 29.10.2 sandbox (`lab-dind29-*`).
 
-## Lab runs (capture host, 2026-12-18)
-Commands kept minimal: `docker run --rm -m 64m [--cpus 0.5]` on `devcore-*` names; images removed after.
+## Lab runs: host engine, Docker 19.03.11 (`lab-host-*`, 2026-12-18)
+Research only; not shown in units. Commands kept minimal: `docker run --rm -m 64m [--cpus 0.5]` on `devcore-*` names; images removed after.
 - PID 1 table and stop timings: see M8.
 - `docker stop` results: `sh -c sleep` 10.72 s/137 · exec `sleep` 10.49 s/137 · `--init sleep` 0.46 s/143 · `--init sh -c sleep` 0.51 s/143 · `bash -c sleep` 10.47 s/137 · python sleep 11.41 s/137.
 - Exit codes: 127, 126, `sh -c nosuchcmd` 127, child SEGV 139, child TERM 143, PID-1 self-SEGV 0, `exit 3` 3, OOM 137 + `OOMKilled=true`, CRLF entrypoint exit 1.
 - CPU counts: see M17. Wheel: see M19.
+
+## Lab runs: sandbox, Docker 29.10.2 (`lab-dind29-*`, 2026-12-18)
+Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
+- `lab-dind29-orientation`: build, image ls, run, ps, logs, exec, stop (exit 137), rm; port conflict (exit 125); unreachable engine message.
+- `lab-dind29-build-cache`: see "Recorded cache cases" under Build. Image sizes 207 MB; cleanup in a later layer did not shrink the image.
+- `lab-dind29-pid1`: 7 stop cases (exec/shell form, Debian/Alpine, handler, `--init`), see M8 and `recorded/pid1/`. These agree with the 19.03 timings above (10 s/137 without handling, near-instant 143 with `--init`).

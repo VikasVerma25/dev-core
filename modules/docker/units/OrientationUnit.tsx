@@ -130,7 +130,11 @@ export default function OrientationUnit() {
           </p>
           <h3>When things go wrong on day one</h3>
           <p>
-            <b>Port already in use.</b> Another container (or program) already holds host port 8000. Note the exit code{' '}
+            <b>Port already in use.</b> A conflict happens when two containers try to bind the same <b>host IP address,
+            protocol and port</b>. <code>-p 8000:8000</code> binds TCP port 8000 on all of the host's addresses, so the
+            second container asking for the same thing fails. Publishing on different host addresses, or one on TCP and one
+            on UDP (<code>-p 8000:8000/udp</code>), does not conflict. A non-Docker program already listening on that address
+            and port blocks it too (that error text is not recorded here). Note the exit code{' '}
             <b>125</b>: Docker itself failed, not your app. And the container was still created, so its name is taken until you remove it.
           </p>
           <Recorded title="Starting a second container on the same host port" env={ENV} text={rec('11-port-conflict')} predict="Tally already publishes host port 8000. What happens when you start a second container with -p 8000:8000?" />

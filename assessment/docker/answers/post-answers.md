@@ -77,16 +77,21 @@ node_modules
 - This mirrors the recording `08-ordered-after-requirements-edit.log`.
 
 ### Q8 · `C1.base-image` · 4 pts
-1. **Hypothesis:** the base tag (for example `python:3.12-slim`) now points to a **new image**. The publisher
-   rebuilt it over the weekend. The fresh runner resolved the tag to the new digest, so every step after `FROM`
-   missed the cache, and the OS packages came with the new base.
-2. **Evidence:** the `FROM` line in the build log shows the resolved digest; compare Friday's with Monday's. You can
-   also compare the two images' base layers with `docker image inspect` or `docker history`.
-3. **Root cause:** the tag moved upstream. This was recorded (`11b`): with the old base not cached locally, the build
-   resolved the new digest and rebuilt every step.
-4. **Fix:** pin the digest (`FROM python:3.12-slim@sha256:…`) for repeatable builds, and update it on purpose (for
-   example with a bot that opens a PR). **Trade-off:** pinning also means you don't get security fixes until you bump
-   the digest.
+1. **What happened:** the `python:3.12-slim` **tag moved**. The publisher pushed a new image under the same tag, so
+   Monday's build resolved it to a different digest (`9c1e…` instead of `5b5f…`). The OS packages differ because they
+   come with that new base.
+2. **Why the imported cache didn't help:** every step's key includes its parent, and the parent of everything is the
+   `FROM` image. A new base digest means a new parent key for `WORKDIR`, which misses, and so does every step after it.
+   The cache was there; it was keyed on the old base. (Recorded: `11b`, a tag moved upstream, every step after `FROM`
+   rebuilt.)
+3. **Confirm:** compare the resolved digests in the two logs (as given), or check `docker buildx imagetools inspect
+   python:3.12-slim` against the digest recorded on Friday.
+4. **Make it reproducible:** pin the digest, `FROM python:3.12-slim@sha256:5b5f…`, and update it on purpose (for
+   example a bot opens a PR when a new digest appears). **Cost:** security fixes in the base arrive only when someone
+   bumps the pin; and the pin must be updated deliberately, or it goes stale.
+
+Scoring note: "the CI runner was fresh" earns nothing here. The question states the cache was imported and the digest
+changed.
 
 ### Q9 · `C1.cache-key` · T · 3 pts
 - **Why:** `RUN` is cached by its **command string**. The URL text didn't change, so the cached layer, with the old
@@ -190,4 +195,38 @@ without handling it, and 137 that it was killed. Recorded: case `03`, 0 s, exit 
 - **Investigate first:** mailer, because every deploy now waits the full timeout and kills it mid-work. Then search,
   because its shutdown code never runs.
 - **4th point:** if a container exits with 137 *without* a `docker stop`, check
-  `docker inspect -f '{{.State.OOMKilled}}'`. 137 also follows an out-of-memory kill (sources: notes M16, lab run).
+  `docker inspect -f '{{.State.OOMKilled}}'`. 137 also follows an out-of-memory kill (sources: notes M16; lab run
+  `lab-host-exitcodes` on Docker 19.03.11, not re-recorded on 29.10.2).
+
+### Q19 · `C1.ci-cache` · T · 3 pts
+```bash
+docker buildx build \
+  --cache-from type=registry,ref=registry.example.com/app:buildcache \
+  --cache-to   type=registry,ref=registry.example.com/app:buildcache,mode=max \
+  -t registry.example.com/app:$GIT_SHA --push .
+```
+- **Where it lives:** in a registry, next to the image. The CI system's own cache storage or a shared directory
+  (`type=local`) also work.
+- **Conditions and trade-offs, any one:**
+  - With Docker's default builder, the `registry` and `local` backends need the containerd image store; otherwise
+    create a `docker-container` builder (`docker buildx create --use`).
+  - `mode=min` (the default) exports only the final image's layers. `mode=max` also exports intermediate steps and
+    earlier stages, which is needed for multi-stage builds but uploads more.
+  - Exporting and importing take time and storage; parallel branches writing one cache ref overwrite each other, so use
+    a ref per branch, or read from main's cache.
+- Source: notes "CI cache export/import".
+
+### Q20 · `C1.layers` · T · 4 pts
+1. **Why:** each `RUN` adds a layer containing only what changed. The `purge` line adds a small layer that *marks*
+   the files as deleted (whiteouts). The `apt-get install` layer below it still holds every byte, and the image ships
+   all its layers.
+2. **Confirm:** `docker history <image>` shows each line's layer size: a large one for `apt-get install`, a tiny one
+   for `purge`. (Same pattern recorded for Tally: the `pip install` layer stayed 21.8 MB and the cleanup layer was
+   12.3 kB, `recorded/build-cache/06-history-cleanup.txt`.)
+3. **Root cause:** the cleanup ran in a different layer from the install.
+4. **Fixes:**
+   - **Multi-stage build:** compile in a `build` stage with `build-essential`, then copy only the binary into a fresh
+     `debian:bookworm-slim` stage. The compiler is never in the final image. Trade-off: a longer Dockerfile; any
+     runtime libraries the binary needs must be installed in the final stage.
+   - **One `RUN`:** install, build and purge in the same `RUN`. Smaller, but the toolchain is reinstalled whenever
+     that step re-runs, so you lose caching of the install step, and the line gets hard to read.

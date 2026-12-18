@@ -5,7 +5,7 @@ Write your answers in a separate file. Do not open `answers/` until every answer
 
 Every scenario is new. Items marked **T** use apps or situations that do not appear in the units.
 
-Maximum: 55 points.
+Maximum: 62 points.
 
 ---
 
@@ -54,9 +54,15 @@ With your fixed Dockerfile from Q6, a developer adds one new package (so `packag
 change). Which steps run again?
 
 ### Q8 `[C1 · L3 · Troubleshoot]` (4)
-Nobody has changed the code, dependencies or Dockerfile. Yet a build on a fresh CI runner on Monday rebuilds every step
-after `FROM`, and the resulting image has different OS packages than on Friday. Explain what could have happened, how
-you'd confirm it, and how you'd make builds repeatable.
+Your CI imports a shared build cache, so a build with no changes normally shows every step `CACHED`. Nobody has
+changed the code, the dependencies or the Dockerfile (`FROM python:3.12-slim`). Yet Monday's build rebuilds every step
+after `FROM`, and the image has different OS packages than Friday's. The two build logs differ in one line (illustrative digests):
+```
+Friday:  [1/5] FROM docker.io/library/python:3.12-slim@sha256:5b5f…
+Monday:  [1/5] FROM docker.io/library/python:3.12-slim@sha256:9c1e…
+```
+Explain what happened, why every later step missed the cache even though it was imported, and how you would make
+builds reproducible. What does your fix cost you?
 
 ### Q9 `[C1 · L3 · Explain · T]` (3)
 ```dockerfile
@@ -141,3 +147,26 @@ mailer     Exited (137)
 ```
 For each one, say what happened to its main process when the stop signal arrived, and which one(s) you'd investigate
 first and why.
+
+---
+
+## Build cache, continued (C1)
+
+### Q19 `[C1 · L3 · Design · T]` (3)
+Your Jenkins agents are throwaway containers: every job starts on a new one. Builds use `docker buildx build`. Every
+job reinstalls all dependencies, even though the Dockerfile is well ordered. Write the build command (or the options)
+that makes the dependency layers reusable across jobs, say where the cache would live, and name one condition or
+trade-off of your setup.
+
+### Q20 `[C1 · L3 · Troubleshoot · T]` (4)
+```dockerfile
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y build-essential
+COPY src/ /src
+RUN make -C /src && cp /src/out/server /usr/local/bin/
+RUN apt-get purge -y build-essential && apt-get autoremove -y && rm -rf /var/lib/apt/lists/* /src
+CMD ["server"]
+```
+The team expected the last line to make the image small. It is still large, and `docker history` shows a big layer
+for the `apt-get install` line and a tiny one for the `purge` line. Explain why, how you'd confirm which layer holds
+the bytes, and give two fixes with their trade-offs.

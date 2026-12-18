@@ -55,10 +55,10 @@ Fill in from the answer keys. Each concept's score is its points earned ÷ point
 | `C1.ordering` | Dependency files first, source last | P6 | | Q6, Q7 | | | |
 | `C1.dockerignore` | What the build context sends, and how it affects the cache | — | | Q6 | | | |
 | `C1.cache-key` | Parent + instruction + file checksums; `RUN` keyed by text | P7, P9 | | Q9, Q11 | | | |
-| `C1.ci-cache` | An empty cache on fresh runners; export and import | P8 | | — | | | |
+| `C1.ci-cache` | An empty cache on fresh runners; export and import | P8 | | Q19 | | | |
 | `C1.base-image` | Moving tags, digests, repeatable builds | — | | Q8 | | | |
 | `C1.multistage` | Independent stages keep their cache | — | | Q10 | | | |
-| `C1.layers` | Deleting in a later layer doesn't shrink the image | P16 | | — | | | |
+| `C1.layers` | Deleting in a later layer doesn't shrink the image | P16 | | Q20 | | | |
 | `D1.exit-codes` | 0 / 143 / 137 and what each says about shutdown | P10 | | Q15, Q18 | | | |
 | `D1.shell-form` | Shell form and wrapper scripts keep a shell as PID 1 | P11 | | Q12 | | | |
 | `D1.timeouts` | Stop timeout, grace periods, `STOPSIGNAL` | P12 | | Q14 | | | |
