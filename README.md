@@ -20,8 +20,9 @@ Use a current Node.js LTS release (developed on Node 24).
 
 ## How a unit works
 
-Every unit is a **bench**: the narrative is on the left, and a live instrument (simulation, diagram or recorded terminal)
-is on the right.
+Every unit is a **bench**, a full-height workspace of three columns that scroll independently: the unit rail (the part's
+units and the four levels), the narrative, and a live instrument (simulation, diagram or recorded terminal). Below 1100 px
+the rail becomes a strip and the instrument sticks to the top.
 
 - **Basic → senior ladder.** Every unit runs L1 Basics → L2 Practitioner → L3 Production → L4 Senior. Each level ends
   with a check, and progress is saved per level.

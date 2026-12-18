@@ -37,7 +37,7 @@ kbd { font: 400 11px var(--font-mono); color: var(--ink3); }
 }
 .rail-rung:hover { background: var(--s2); }
 .rail-rung[aria-current='step'] { background: var(--s2); box-shadow: var(--press); border-color: var(--ln); }
-.rail-dot { margin-top: 3px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ln2); background: transparent; }
+.rail-dot { transition: background var(--t-progress) var(--ease), border-color var(--t-progress) var(--ease); margin-top: 3px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ln2); background: transparent; }
 .rail-rung[data-proved] .rail-dot { background: var(--hit); border-color: var(--hit); }
 .rail-rung[data-next] .rail-dot { border-color: var(--acc); }
 .rail-name { display: block; font-weight: 500; }
