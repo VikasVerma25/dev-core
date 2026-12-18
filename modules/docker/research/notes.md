@@ -409,3 +409,8 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
   mounts the root filesystem read-only; json-file `max-size` defaults to -1 (unlimited), `max-file` needs `max-size`;
   Dockerfile USER: without a primary group the root group is used (read via a summary; matches the recording);
   Kubernetes securityContext fields read via a summary (only named, not quoted, in the unit).
+- Capstone `friday-deploy` (D9): no new recordings. Clues reuse `recorded/ports/` (03 loopback bind → reset, 01 not
+  published → refused), `recorded/memory/01` (exit 137, OOMKilled=true), `recorded/restarts/01` (137 with
+  oom=false), `recorded/build-cache/02` vs `04` and `07`. The plan's "slow rollback because of image size" was
+  dropped: the recorded naive/ordered/cleanup images are all 207MB, so the third failure is the broken build cache.
+  The incident clock's minutes are illustrative and labelled simulated.

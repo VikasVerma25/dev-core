@@ -373,7 +373,22 @@ const units: UnitMeta[] = [
     sources: ['docker-best-practices', 'dockerfile-reference', 'docker-sbom-attestations', 'docker-scout-cves', 'docker-json-file', 'k8s-security-context', 'lab-dind29-production'],
     load: () => import('./units/ProductionUnit'),
   },
-  planned('friday-deploy', P.capstone, 'The Friday deploy', 'Several things fail at once after a release', ['memory-limits', 'networking-basics', 'build-cache']),
+  {
+    id: 'friday-deploy',
+    part: P.capstone,
+    title: 'The Friday deploy',
+    situation: 'Several things fail at once after a release',
+    prereqs: ['memory-limits', 'networking-basics', 'build-cache'],
+    status: 'draft',
+    ladder: {
+      L1: 'Read symptoms precisely: 137 vs OOMKilled, reset vs refused',
+      L2: 'Diagnose three simultaneous failures from recorded clues',
+      L3: 'Triage by impact; turn each cause into a pre-release check',
+      L4: 'Post-incident review: why one release produced three causes; interview',
+    },
+    sources: ['lab-dind29-ports', 'lab-dind29-memory', 'lab-dind29-restarts', 'lab-dind29-build-cache'],
+    load: () => import('./units/FridayUnit'),
+  },
 ]
 
 export const docker: ModuleMeta = {

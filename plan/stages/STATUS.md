@@ -33,7 +33,8 @@ Last updated: 2026-12-18 · Stages: [`core-app.md`](core-app.md) · [`docker.md`
 | D6 Connectivity & storage | Draft built | E1 `networking-basics` (packet-path lab; reachability model tested against 9 recorded requests), E2 `service-discovery` (DNS lab; tested against 7 recorded requests), E3 `published-ports-firewall` (firewall lab; tested against 6 recorded requests), F1 `data-persistence` (data survival lab; tested against 5 recordings), F2 `permissions` (mount permissions lab; tested against 5 recorded writes), F3 `crlf-entrypoint` (entrypoint lab; tested against 4 recordings plus B2's exit 126). |
 | D7 Images & security | Draft built | C2 `image-anatomy` (tag drift lab; tested against recorded pushes and layers), C3 `build-secrets` (secret leak lab; tested against 4 recorded builds), C4 `multi-arch` (platform lab; tested against recordings on an x86_64 host), H1 `container-security` (isolation lab; capabilities decoded and tested against recordings), H2 `base-image-choice` (base image lab; facts tested against recordings). |
 | D8 Compose & production | Draft built | I1 `compose-startup-order` (startup lab; tested against Compose recordings), J1 `production-hygiene` (readiness review lab; every recorded check tested). |
-| D9 onward | Not started | |
+| D9 Capstone, drill, field guide | 1 of 3 | `friday-deploy` capstone (incident lab; every clue is an existing recording, tested). Interview drill next. |
+| D10 | Not started | |
 
 ### Recording environment
 A Docker 29.10.2 sandbox container on the shared capture host (cgroup v1, so cgroup v2 files cannot be recorded there). Capture scripts live next to their outputs in `modules/docker/recorded/*/capture.sh`.
