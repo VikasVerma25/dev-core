@@ -1,0 +1,22 @@
+$ ls <bundle dir of api>
+bootstrap.json
+config.json
+init.pid
+log
+log.json
+options.json
+rootfs
+runtime
+s
+shim-binary-path
+work
+$ <summary of config.json>
+ociVersion: 1.3.0
+process.args: ['python', '-c', 'import time; time.sleep(600)']
+root.path: /var/lib/docker/rootfs/overlayfs/892251306ea92fddc7e883fcea1e3736e02ac422a6914e1806e0ac051d2fcd82
+namespaces: ['mount', 'network', 'time', 'uts', 'pid', 'ipc']
+memory limit: {'disableOOMKiller': False}
+capabilities (bounding): 14
+$ runc --root /var/run/docker/runtime-runc/moby list
+ID             PID     STATUS    BUNDLE
+892251306ea9   9705    running   /run/docker/containerd/daemon/io.containerd.runtime.v2.task/moby/892251306ea92fddc7e883fcea1e3736e02ac422a6914e1806e0ac051d2fcd82

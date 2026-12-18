@@ -103,6 +103,7 @@ export default function ProcessUnit() {
               <tr><td>IPC</td><td>shared memory, message queues</td><td><code>--ipc=host</code></td></tr>
               <tr><td>User</td><td>user and group IDs</td><td>not used by default (see L4)</td></tr>
               <tr><td>cgroup</td><td>the view of the cgroup tree</td><td><code>--cgroupns=host</code></td></tr>
+              <tr><td>Time</td><td>offsets of the boot-time and monotonic clocks</td><td>no flag (see the <a href="#/docker/docker-run-trace">docker run unit</a>)</td></tr>
             </tbody>
           </table>
           </div>
@@ -181,7 +182,7 @@ export default function ProcessUnit() {
             title="Tally's namespace IDs vs a host shell's"
             env={`${ENV} · cgroup v1`}
             text={rec('04-namespaces')}
-            predict="Which of Tally's seven namespaces do you expect to be the same as the host's?"
+            predict="Which of these seven namespaces do you expect to be the same as the host's?"
           />
           <p>Five are private. Two were shared with the host, and both matter:</p>
           <ul>

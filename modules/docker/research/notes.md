@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -236,3 +236,18 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
     distinction, yet the container shared the host's cgroup namespace on this cgroup v1 sandbox. Why (v1 fallback or this
     daemon's config) is **unconfirmed**; the unit states only the recorded behaviour.
   - `--pid=host` container (default capabilities, root) sent SIGSTOP to a host process: exit 0, process stopped.
+- `lab-dind29-run-trace` (unit B2): no separate containerd process; dockerd itself listens on `containerd.sock`
+  (Docker 29.8.0: "dockerd now uses the embedded containerd if no system containerd service is configured and containerd is
+  not installed"; experimental since 29.7.0; docker-relnotes-29). Shim's parent is PID 1 (docker-init), no `runc` process
+  while running. config.json: ociVersion 1.3.0, namespaces mount/network/time/uts/pid/ipc (no user, no cgroup), 14
+  bounding capabilities. Warm `docker run --rm … true` 0.28–0.38 s; cold run with pull of alpine:3.21 3.36–3.53 s, then
+  0.31 s. Events: create 0 ms, attach 1, start 88–115, die 281–312, destroy 286–317. Exit codes: CLI flag typo 125,
+  missing image 125 (pull access denied), `-m 1k` 125 (daemon: minimum 6MB), command not found 127, not executable 126
+  (both "OCI runtime create failed: runc create failed"), app's own exit 3.
+- `lab-host-process-layout` (19.03.11, read-only `ps` on the host engine): separate `containerd` process; each
+  `containerd-shim` is a child of containerd. Not shown in units.
+- **Docs, B2:** containerd runtime v2: "containerd, the daemon, does not directly launch containers"; the shim is a
+  sub-reaper and parent; containerd "reconnects to shims" when it boots (containerd-runtime-v2). OCI runtime: bundle =
+  `config.json` + root filesystem; operations create/start/kill/delete (+ state); states creating/created/running/stopped
+  (oci-runtime-spec, oci-runtime-bundle). Live restore: default off, "By default, when the Docker daemon terminates, it
+  shuts down running containers"; patch releases only; not for Windows containers (docker-live-restore).

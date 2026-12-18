@@ -1,0 +1,6 @@
+$ docker events --since 1797599304 --until 1797599305 --filter container=ev --format '{{.TimeNano}} {{.Action}}'   # ms after the first event
+     0 ms  create
+     1 ms  attach
+    88 ms  start
+   281 ms  die
+   286 ms  destroy

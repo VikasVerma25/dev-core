@@ -247,7 +247,7 @@ export const glossary = {
     term: 'Namespace',
     short: 'A Linux kernel feature that gives a group of processes their own private view of one kind of resource.',
     explain:
-      'There is one type per resource: PID (which processes you can see), network (interfaces, IPs, ports), mount (files), UTS (hostname), IPC, user (user IDs) and cgroup. A process inside a PID namespace sees only the processes in it, and gets its own numbering starting at 1. Docker puts each container in a fresh set of namespaces.',
+      'There is one type per resource: PID (which processes you can see), network (interfaces, IPs, ports), mount (files), UTS (hostname), IPC, user (user IDs), cgroup and time. A process inside a PID namespace sees only the processes in it, and gets its own numbering starting at 1. Docker puts each container in a fresh set of namespaces.',
     why: 'Isolation without a second kernel: processes share one kernel but cannot see or touch each other\'s resources.',
     notToConfuse: 'A namespace limits what a process can see; a cgroup limits how much it can use.',
     unit: 'container-is-a-process',
