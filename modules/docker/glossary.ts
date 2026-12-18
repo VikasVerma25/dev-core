@@ -291,6 +291,15 @@ export const glossary = {
     unit: 'exit-codes-restarts',
     sources: ['dockerfile-reference', 'lab-dind29-restarts'],
   },
+  'logging-driver': {
+    term: 'Logging driver',
+    short: 'The component that stores or forwards what a container writes to stdout and stderr.',
+    explain:
+      'json-file (the default) writes one JSON file per container on the host and does not rotate it unless told to. local rotates and compresses by default. Others (fluentd, awslogs, gcplogs, syslog …) send the output elsewhere; docker logs still works through a local cache.',
+    why: 'Separates "the app prints a line" from "where logs are kept", so the app needs no logging setup of its own.',
+    unit: 'logs',
+    sources: ['docker-logging-configure', 'docker-logging-json-file', 'docker-logging-local', 'docker-logging-dual'],
+  },
 } satisfies Record<string, GlossaryEntry>
 
 export type TermId = keyof typeof glossary

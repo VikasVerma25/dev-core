@@ -37,7 +37,7 @@ b Dockerfile.naive naive 10b-naive-dockerignore-after-git-change
 rm .dockerignore
 
 # The base image tag moves upstream: a local registry plays "Docker Hub" (sandbox-internal port only)
-docker rm -f devcore-registry >/dev/null 2>&1 || true
+docker rm -fv devcore-registry >/dev/null 2>&1 || true
 docker run -d --name devcore-registry -p 127.0.0.1:5000:5000 registry:2 >/dev/null; sleep 3
 docker tag python:3.12-slim localhost:5000/pybase:3.12 && docker push -q localhost:5000/pybase:3.12 >/dev/null
 sed 's#^FROM python:3.12-slim#FROM localhost:5000/pybase:3.12#' Dockerfile.ordered > Dockerfile.base
@@ -46,6 +46,6 @@ printf 'FROM python:3.12-slim\nRUN echo "security patch" > /etc/base-patch\n' | 
 docker push -q localhost:5000/pybase:3.12 >/dev/null
 docker image rm localhost:5000/pybase:3.12 >/dev/null   # this machine no longer has the new base locally
 b Dockerfile.base base 11b-base-after-upstream-update
-docker rm -f devcore-registry >/dev/null
+docker rm -fv devcore-registry >/dev/null   # -v: also remove its anonymous volume
 
 { docker version --format 'engine={{.Server.Version}}'; docker buildx version; uname -srm; docker info --format 'cgroup={{.CgroupVersion}} driver={{.Driver}}'; date -u +%Y-%m-%dT%H:%M:%SZ; } >"$out/env.txt"
