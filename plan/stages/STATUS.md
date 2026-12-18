@@ -25,7 +25,7 @@ Last updated: 2026-12-18 · Stages: [`core-app.md`](core-app.md) · [`docker.md`
 | Stage | State | Notes |
 |---|---|---|
 | D0 Research | Done | `research/notes.md` and `sources.yaml`. Some items are still unconfirmed (listed in the notes). |
-| D1 Knowledge map | Mostly done | 24 units in `module.ts`, 27 glossary terms, host map. Per-unit ladder sheets exist only for written units. |
+| D1 Knowledge map | Done | 24 units in `module.ts`, all written as drafts (L1 to L4 ladders); 35 glossary terms; host map. |
 | D2 Orientation (A0) | Draft built | Real recordings; L1 to L4 with checks; landscape; 4 "pick the tool" scenarios. A1 `why-containers` added later (shipping lab; drift and same-image runs tested against recordings). |
 | D3 Build cache (C1) | Draft, revised | Lab covers source, dependency, `.git/` and base-image changes and Dockerfile order; the model is tested against 6 real builds, and each modelled scenario shows its real build log. Simulation limits are listed in the lab. Waiting for the validation gate. |
 | D4 Process model | Draft built | D1 `pid1-and-signals` (model tested against 7 recordings), B1 `container-is-a-process` (namespace lab, 4 recordings) and B2 `docker-run-trace` (call-chain lab; error classifier tested against 8 recorded errors). Waiting for the validation gate. |
