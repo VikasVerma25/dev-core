@@ -2,10 +2,11 @@ import { createElement, lazy, Suspense, useEffect, useState } from 'react'
 import { useProgress } from '../engine/progress'
 import { UnitContext } from '../engine/UnitContext'
 import { recordVisit } from '../engine/visits'
-import { MODULES } from '../modules'
+import { MODULES, PLANNED_TOPICS } from '../modules'
+import Home from './Home'
 import { useTheme } from './theme'
 import type { CSSProperties } from 'react'
-import type { ModuleMeta, UnitMeta } from './types'
+import type { ModuleMeta, PlannedTopic, UnitMeta } from './types'
 import './shell.css'
 
 const DesignLab = lazy(() => import('./DesignLab'))
@@ -53,6 +54,7 @@ export function Shell() {
   else if (mod && MODULE_PAGES.has(`${mod.id}/${b}`)) page = createElement(MODULE_PAGES.get(`${mod.id}/${b}`)!, { key: b })
   else if (mod && unit && unitReady) page = <UnitContext value={{ mod, unit }}>{createElement(UNIT_PAGES.get(`${mod.id}/${unit.id}`)!, { key: unit.id })}</UnitContext>
   else if (mod && unit) page = <Planned mod={mod} unit={unit} />
+  else if (!mod && a && PLANNED_TOPICS.some((p) => p.id === a)) page = <PlannedTopicPage topic={PLANNED_TOPICS.find((p) => p.id === a)!} />
   else page = <NotFound />
 
   return (
@@ -60,41 +62,10 @@ export function Shell() {
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>
         Skip to content
       </a>
-      <header className="topbar">
-        <a className="brand" href="#/">DevCore</a>
-        {mod && (
-          <nav aria-label="Module">
-            <a href={`#/${mod.id}`}>{mod.title}</a>
-            <a href={`#/${mod.id}/glossary`}>Glossary</a>
-            {mod.pages?.map((p) => <a key={p.id} href={`#/${mod.id}/${p.id}`}>{p.title}</a>)}
-          </nav>
-        )}
-        <ThemeToggle />
-      </header>
+      <Topbar mod={mod} unit={unit} b={b} />
       <main id="main" tabIndex={-1}>
         <Suspense fallback={<p className="loading">Loading…</p>}>{page}</Suspense>
       </main>
-    </div>
-  )
-}
-
-function Home() {
-  return (
-    <div className="page">
-      <h1>Learn how the tools really work</h1>
-      <p className="lead">Start from a real problem, play with the mechanism, break it, fix it. Every topic goes from basics to senior level.</p>
-      <ul className="modules">
-        {MODULES.map((m) => (
-          <li key={m.id}>
-            <a className="module-card panel" href={`#/${m.id}`}>
-              <span className="eyebrow">{m.track}</span>
-              <h2>{m.title}</h2>
-              <p>{m.tagline}</p>
-              <small>{m.units.filter((u) => u.status !== 'planned').length} units ready · {m.units.length} planned in total</small>
-            </a>
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }
@@ -201,5 +172,60 @@ function ThemeToggle() {
           : <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />}
       </svg>
     </button>
+  )
+}
+
+const Mark = () => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3" /><path d="M6 13l3-6 2 4 1.5-2L14 13" /></svg>
+)
+
+function Topbar({ mod, unit, b }: { mod?: ModuleMeta; unit?: UnitMeta; b?: string }) {
+  const tabs = mod && [
+    { id: '', title: 'Overview' },
+    { id: 'glossary', title: 'Glossary' },
+    ...(mod.pages ?? []).map((p) => ({ id: p.id, title: p.title })),
+  ]
+  const onUnit = !!unit && !tabs?.some((t) => t.id === b)
+  return (
+    <header className="topbar">
+      <a className="brand" href="#/"><Mark />DevCore</a>
+      {!mod && <nav aria-label="Primary"><a href="#/" aria-current={location.hash.replace(/^#\/?/, '') ? undefined : 'page'}>Landscape</a></nav>}
+      {mod && (
+        <>
+          <span className="crumb-sep" aria-hidden="true">/</span>
+          {onUnit ? (
+            <nav aria-label="Breadcrumb" className="crumbs">
+              <a href={`#/${mod.id}`}><span className="sq" />{mod.title}</a>
+              <span aria-hidden="true">/</span>
+              <span>{unit.part}</span>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page" className="crumb-cur">{unit.title}</span>
+            </nav>
+          ) : (
+            <>
+              <a className="crumb-mod" href={`#/${mod.id}`}><span className="sq" />{mod.title}</a>
+              <nav aria-label="Module" className="tabs">
+                {tabs!.map((t) => (
+                  <a key={t.id} href={`#/${mod.id}${t.id ? `/${t.id}` : ''}`} aria-current={(b ?? '') === t.id ? 'page' : undefined}>{t.title}</a>
+                ))}
+              </nav>
+            </>
+          )}
+        </>
+      )}
+      <ThemeToggle />
+    </header>
+  )
+}
+
+function PlannedTopicPage({ topic }: { topic: PlannedTopic }) {
+  const needs = topic.needs.map((id) => MODULES.find((m) => m.id === id)?.title ?? PLANNED_TOPICS.find((p) => p.id === id)?.title ?? id)
+  return (
+    <div className="page">
+      <p className="mono-line">{topic.track.toUpperCase()} · PLANNED · {topic.motif.toUpperCase()}</p>
+      <h1 className="display">{topic.title}</h1>
+      <p className="lead">This topic is planned but not written yet.{needs.length > 0 && ` It builds on ${needs.join(' and ')}.`}</p>
+      <p><a href="#/">Back to the landscape</a></p>
+    </div>
   )
 }
