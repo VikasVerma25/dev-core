@@ -1,0 +1,16 @@
+$ docker history devcore-anat:v1
+CREATED BY                                      SIZE
+CMD ["cat" "/version.txt"]                      0B
+USER 10001                                      0B
+ENV APP_VERSION=v1                              0B
+RUN |1 VERSION=v1 /bin/sh -c echo "$VERSION"…   8.19kB
+ARG VERSION=v1                                  0B
+CMD ["/bin/sh"]                                 0B
+ADD alpine-minirootfs-3.21.10-x86_64.tar.gz …   8.46MB
+$ docker image inspect -f '{{json .RootFS.Layers}}' devcore-anat:v1
+sha256:42cc7504d9d5…
+sha256:3fe2332e1fef…
+
+$ docker image inspect -f '{{json .RootFS.Layers}}' alpine:3.21
+sha256:42cc7504d9d5…
+

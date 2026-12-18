@@ -1,0 +1,4 @@
+# LF line endings, but #!/bin/bash on alpine (which has no bash)
+$ docker run --rm devcore-bash
+exec /entrypoint.sh: no such file or directory
+(exit 255)

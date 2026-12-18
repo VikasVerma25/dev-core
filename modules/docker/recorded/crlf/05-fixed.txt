@@ -1,0 +1,4 @@
+$ sed -i 's/\r$//' entrypoint.sh && docker build -t devcore-lf .
+$ docker run --rm devcore-lf
+starting tally
+(exit 0)

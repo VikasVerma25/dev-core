@@ -1,0 +1,4 @@
+$ docker run --rm -v /work/host/out:/out alpine:3.21 sh -c 'echo x > /out/made-by-root.txt'
+(exit 0)
+$ ls -ln /work/host/out   # on the host
+-rw-r--r-- 0 0 made-by-root.txt

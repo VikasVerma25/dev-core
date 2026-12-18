@@ -1,0 +1,26 @@
+$ cat compose.yaml
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_PASSWORD: example }
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 1s
+      timeout: 2s
+      retries: 30
+  api:
+    image: alpine:3.21
+    command: ["sh", "-c", "if nc -z -w 2 db 5432; then echo api: connected to db; sleep 2; else echo api: cannot reach db:5432; exit 1; fi"]
+    depends_on:
+      db:
+        condition: service_healthy
+$ docker compose up -d   # then follow the api
+$ docker compose logs api
+api: connected to db
+$ docker compose ps -a --format '{{.Service}} {{.State}} {{.ExitCode}}'
+api exited 0
+db running 0
+# 'up -d' returned after 2.0 s: it waited for db to become healthy before starting api
+$ docker inspect -f '{{.State.Health.Status}} {{len .State.Health.Log}} checks' <db container>
+healthy 3 checks

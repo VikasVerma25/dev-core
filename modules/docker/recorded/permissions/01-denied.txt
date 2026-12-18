@@ -1,0 +1,10 @@
+$ cat Dockerfile
+FROM alpine:3.21
+RUN adduser -D -u 1000 worker && mkdir /data && chown worker:worker /data
+USER worker
+$ ls -ldn /work/host/reports   # on the host: owned by uid 0, mode 755
+drwxr-xr-x 0 0 /work/host/reports
+$ docker run --rm -v /work/host/reports:/data devcore-worker sh -c 'id; touch /data/report.csv'
+uid=1000(worker) gid=1000(worker) groups=1000(worker)
+touch: /data/report.csv: Permission denied
+(exit 1)

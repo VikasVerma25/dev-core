@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/`, `recorded/crlf/`, `recorded/image-anatomy/`, `recorded/secrets/`, `recorded/multi-arch/`, `recorded/security/`, `recorded/base-images/`, `recorded/compose-startup/`, `recorded/production/`, `recorded/why/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -306,3 +306,123 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
 - Docs (E2): default bridge "cannot refer to each other by name" (--link is legacy); user-defined bridges "provide
   automatic DNS resolution"; "embedded DNS server address is 127.0.0.11"; Compose creates `<project>_default` and
   assigns container IPs "dynamically ... each time a container starts".
+- `lab-dind29-firewall` (unit E3; rules only inside the sandbox's network namespace, all removed and checked after):
+  client is a container on a separate network calling the sandbox's address. `-p 5432:8000` → reachable; nat rule
+  `-A DOCKER ! -i docker0 -p tcp --dport 5432 -j DNAT --to-destination <db-ip>:8000`; FORWARD jumps to DOCKER-USER
+  then DOCKER-FORWARD. `INPUT -p tcp --dport 5432 -j DROP` → still reachable. `DOCKER-USER --dport 5432 -j DROP` →
+  still reachable; `DOCKER-USER -m conntrack --ctorigdstport 5432 --ctdir ORIGINAL -j DROP` → timed out.
+  `-p 127.0.0.1:…` and unpublished → refused from outside.
+- Docs (E3): ports published by Docker "bypass your firewall rules" (install page, ufw/firewalld); packets "diverted
+  before it reaches the INPUT and OUTPUT chains that ufw uses"; DOCKER-USER rules "processed before" Docker's; after
+  DNAT flags "can only match internal IP addresses and ports" → use conntrack; don't modify Docker's rules;
+  `iptables: false` "likely to break container networking"; nftables backend experimental since 29.0.0 and has no
+  DOCKER-USER chain. Not stated: that published traffic traverses FORWARD (inferred from the chain layout; recorded).
+- `lab-dind29-storage` (unit F1): file in the writable layer kept over stop/start (`docker diff` → `A /data.txt`), gone
+  after rm (new container: "can't open"). Named volume read by a new container; Mountpoint
+  `/var/lib/docker/volumes/devcore-data/_data`. Image with `VOLUME /seed`: `docker rm` left 1 anonymous volume,
+  `docker rm -v` removed it. Empty named volume over `/seed` → `defaults.txt` copied in; empty bind mount → nothing.
+  tmpfs (`--tmpfs /scratch:size=8m`): file present, empty after stop/start.
+- Docs (F1): writable layer "doesn't persist when the container is destroyed"; volumes "retain data even after the
+  containers using them are removed"; files "propagated (copied) into the volume by default" (`volume-nocopy`); bind
+  mount: "pre-existing files are obscured"; tmpfs removed on stop, "may be written to a swap file"; `rm -v` removes
+  anonymous volumes, named ones kept; `--rm` removes anonymous volumes. The /var/lib/docker/volumes path appears only
+  in doc example output (recorded here). Not checked: `docker volume prune` defaults (not taught in detail).
+- `lab-dind29-permissions` (unit F2; no userns-remap): image with `USER worker` (uid 1000) → `touch: … Permission
+  denied` on a host folder owned 0:0 mode 755; inside, `ls -ln` shows 0 0. `chown 1000:1000` → written (owner 1000);
+  `--user 0:0` → written (owner 0). A root container's file is `0 0` on the host. New named volume over the image's
+  `/data` (owned 1000) → owned 1000, writable. `:ro` → `Read-only file system` even as root.
+- Docs (F2): userns-remap maps container uid 0 to a subordinate host uid (/etc/subuid); "if volumes are mounted from the
+  host, file ownership must be pre-arranged"; rootless runs "the Docker daemon and containers inside a user namespace";
+  bind mounts `:z` shared / `:Z` private SELinux labels. Not stated: userns-remap is on by default (it is configured).
+- `lab-dind29-crlf` (unit F3): CRLF `#!/bin/sh\r` → `exec /entrypoint.sh: no such file or directory`, **exit 255**
+  on Docker 29.10.2 (the earlier `lab-host-exitcodes` run with runc 1.1.1 gave exit 1: the code is not stable). `ls -l`
+  shows the file `-rwxr-xr-x`. `od -c` first line ends `\r \n`. LF + `#!/bin/bash` on alpine → identical message,
+  exit 255. `sh /entrypoint.sh` → runs, output `starting tally\r`. After `sed -i 's/\r$//'` → starts, exit 0.
+- Docs (F3, git-gitattributes): `eol=lf` uses "the same line endings in the working directory as in the index";
+  `text=auto` lets Git decide; "If the text attribute is unspecified, Git uses the core.autocrlf configuration
+  variable". That autocrlf=true is common on Windows is not sourced (softened to "a common setting").
+- `lab-dind29-image-anatomy` (unit C2; throwaway `devcore-registry` on 127.0.0.1:5099, removed with -v): image from
+  alpine:3.21 + ARG/RUN/ENV/USER/CMD → 2 RootFS layers, first identical to alpine's; RUN layer 8.19kB, others 0B.
+  `latest` pushed as v1 (digest 117dacded7ad…) then v2 (1eef12cc307e…); `run :latest` → v2, `run @<first digest>` → v1.
+  Registry object is an OCI index with the amd64 image manifest and an `attestation-manifest` (architecture "unknown").
+  `docker save` → `blobs/`, `index.json`, `manifest.json`, `oci-layout`, 8 blobs.
+- Docs (C2): pull by digest "pin[s]" the version; `:latest` is the default tag; provenance `mode=min` attestations "added
+  to images by default" (docker driver needs the containerd store) and "attach to images as a manifest in the image
+  index"; OCI index "points to specific image manifests"; manifest references config "by digest". Not stated: the
+  attestation's "unknown" platform (recorded) and how the local image ID is computed (left vague in the unit).
+- `lab-dind29-secrets` (unit C3; fake token `FAKE-TOKEN-devcore-0000`): `--build-arg` used only in RUN → 2 matches in
+  `docker history --no-trunc`, 0 in inspect, 0 layers. COPY .env + `rm` in the next RUN → `ls -a /app` empty, 0 in
+  history/inspect, 1 layer contains it. ENV → 1 in history, 1 in inspect. `RUN --mount=type=secret` + `--secret
+  id=…,src=token.txt` → step succeeds, 0/0/0, `/run/secrets` absent at run time.
+- Docs (C3): "Build arguments and environment variables are inappropriate for passing secrets ... they persist in the
+  final image"; secret default path `/run/secrets/<id>`, available "for the duration of the build instruction", "without
+  baking them into the image or build cache"; `env=` since Dockerfile v1.10.0; SSH mounts for private git; build check
+  SecretsUsedInArgOrEnv. Deleted-file-stays-in-layer: overlay2 whiteouts (see the overlay2 bullet above). Multi-stage
+  cache caveat in the interview follow-up is not recorded.
+- `lab-dind29-multi-arch` (unit C4; x86_64, 0 binfmt handlers, none installed on purpose because binfmt_misc is a
+  host-wide kernel setting): alpine:3.21 lists 8 platforms, each with an unknown/unknown attestation entry. `run
+  --platform linux/arm64 alpine uname -m` → `exec /bin/uname: exec format error`, exit 255. arm64 build with RUN →
+  `exec /bin/sh: exec format error`, step exit 255. arm64 COPY-only build succeeds (`linux/arm64`); running it prints
+  the platform-mismatch WARNING then `exec /bin/cat: exec format error` (255). `buildx build --platform
+  linux/amd64,linux/arm64 --push` (COPY-only) → index with both; `run` prints the file (host variant).
+- Docs (C4, docker-multi-platform): Docker "automatically selects the correct variant based on the host's
+  architecture"; QEMU "can be much slower than native builds"; binfmt install command and "registers them with
+  binfmt_misc"; `FROM --platform=$BUILDPLATFORM` + TARGETOS/TARGETARCH for cross-compilation. Not stated in docs:
+  the text "exec format error" (recorded) and what `run --platform` does beyond "Set platform" (recorded).
+- `lab-dind29-security` (unit H1; the socket is the sandbox's own daemon): container with docker.sock (+ CLI binary)
+  lists containers, starts `-v /:/host` and reads `/work/marker.txt`, stops another container; with the socket `:ro`
+  it still stops it. CapEff default `00000000a80425fb` (decodes to the 14 documented defaults), `--cap-drop ALL` 0,
+  `--privileged` `3fffffffff`. Default root: `mount: permission denied`, `ip link add` → Operation not permitted;
+  privileged can mount tmpfs. Hardened (`--user 10001 --cap-drop ALL --read-only --tmpfs /tmp --security-opt
+  no-new-privileges`) runs; `/tmp` writable; `touch /etc/x` → Read-only file system. SecurityOptions: apparmor, seccomp.
+- Docs (H1): default capability table (14 names); `--privileged` "gives all capabilities" and access to all devices;
+  seccomp default "disables around 44 system calls out of 300+"; "only trusted users should be allowed to control your
+  Docker daemon"; docker group grants root-level privileges (docker-linux-postinstall). Not found in docs read: the
+  socket-mount risk by name and `:ro` behaviour (both recorded).
+- `lab-dind29-base-images` (unit H2; images pulled 2026-12-18 and removed after): sizes ubuntu:24.04 119MB,
+  debian:12-slim 116MB, alpine:3.21 25MB, python:3.12 1.64GB, -slim 179MB, -alpine 74.9MB, distroless python3-debian12
+  80.3MB, scratch + static busybox 1.99MB. Packages: ubuntu 92, debian-slim 88, alpine 15, python:3.12 469, slim 87,
+  python-alpine 38; libc glibc except alpine (musl). distroless and scratch: `exec: "sh": executable file not found`
+  (127). distroless python3-debian12 runs Python 3.11.2 on glibc 2.36. pip's first wheel tag: slim
+  `cp312-cp312-manylinux_2_41_x86_64`, alpine `cp312-cp312-musllinux_1_2_x86_64`.
+- Docs (H2): best practices "built from a trusted source and keep it small", separate build and slimmer production
+  images, "rebuild your images regularly", pinning a digest opts "out of automated security fixes"; distroless "do not
+  contain package managers, shells"; `:debug` variants; python slim and alpine (musl caveat) variant notes; scratch.
+- `lab-dind29-compose-startup` (unit I1; Compose v5.8.1, project devcore-startup removed with -v): api connects
+  once to db:5432 (busybox `nc -z`). Short `depends_on`: `api: cannot reach db:5432`, exit 1 (db shows 137 because
+  `--abort-on-container-exit` stopped it). Healthcheck `pg_isready` at 1s + `service_healthy`: `up -d` returned after
+  ~2 s, api connected, db `healthy 3 checks`. `restart: on-failure` without waiting: 3 failed starts, then connected
+  (RestartCount 3). Timings vary by machine.
+- Docs (I1): Compose "does not wait until a container is "ready", only until it's running"; long-form conditions
+  service_started / service_healthy / service_completed_successfully; `restart: true` only for explicit Compose
+  operations; healthcheck has the same defaults as HEALTHCHECK. Not stated in the pages read: whether an unhealthy
+  container is restarted (the healthcheck glossary entry covers Engine behaviour from earlier sources).
+- `lab-dind29-production` (unit J1; images and container devcore-prod* removed after): before
+  (`Dockerfile.ordered`) `User=` empty, `Healthcheck=null`, `uid=0(root)`, 207MB; after (digest-pinned base,
+  `--no-cache-dir`, `USER 10001`, HEALTHCHECK) `uid=10001 gid=0(root)`, 202MB. Run with `--read-only --tmpfs /tmp
+  --cap-drop ALL --security-opt no-new-privileges --memory 256m --pids-limit 100 --restart on-failure:5 --log-opt
+  max-size=10m --log-opt max-file=3`: healthy; inspect shows each setting; `touch /app/x` → Read-only file system.
+  `buildx build --sbom=true --output type=local` wrote `sbom.spdx.json` with 107 package SPDXIDs including flask,
+  requests, openssl, libc6. Vulnerability scanning not recorded (needs an online database).
+- Docs (J1): SBOM via `--sbom=true`, Syft scanner plugin by default, SPDX JSON, final stage only by default;
+  `docker scout cves` lists CVEs, `--exit-code` returns 2; `--pids-limit` "Tune container pids limit"; `--read-only`
+  mounts the root filesystem read-only; json-file `max-size` defaults to -1 (unlimited), `max-file` needs `max-size`;
+  Dockerfile USER: without a primary group the root group is used (read via a summary; matches the recording);
+  Kubernetes securityContext fields read via a summary (only named, not quoted, in the unit).
+- Capstone `friday-deploy` (D9): no new recordings. Clues reuse `recorded/ports/` (03 loopback bind → reset, 01 not
+  published → refused), `recorded/memory/01` (exit 137, OOMKilled=true), `recorded/restarts/01` (137 with
+  oom=false), `recorded/build-cache/02` vs `04` and `07`. The plan's "slow rollback because of image size" was
+  dropped: the recorded naive/ordered/cleanup images are all 207MB, so the third failure is the broken build cache.
+  The incident clock's minutes are illustrative and labelled simulated.
+- Field guide (D9): built from recorded error text rather than per-unit `errors:` metadata (which the units do not
+  have). Each entry's message and exit code are checked against its recording by `fieldguide.test.ts`; meanings repeat
+  what the linked unit teaches.
+- `lab-dind29-why` (unit A1; python:3.7-slim and devcore-why:1 removed after): two "laptops" simulated with
+  python:3.12-slim and python:3.7-slim. 3.12.16 installs `requirements.txt` (exit 0); 3.7.17 → `Requires-Python >=3.8`
+  list and `No matching distribution found for flask==3.0.3` (exit 1). The image built from Dockerfile.ordered gives
+  Python 3.12.16, Flask 3.0.3, requests 2.32.3 on both runs. `time docker run --rm alpine:3.21 true`: 0.82 s, 0.88 s,
+  0.36 s (sandbox, 2 CPUs); idle `sleep` container 340KiB. No VM was started: the VM comparison is from the docs.
+- Docs (A1): Docker "every container on a machine shares that machine's kernel", no OS to boot, kernel vs hardware
+  boundary; chroot(2) in SVr4/4.4BSD and "not intended to be used for any kind of security purpose"; jails extend chroot
+  (handbook read via a summary); LXC "a userspace interface for the Linux kernel containment features"; OCI launched
+  June 22nd 2015 by Docker, CoreOS and others; Flask 3.0.3 requires Python >=3.8.

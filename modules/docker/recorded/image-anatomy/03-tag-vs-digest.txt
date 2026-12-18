@@ -1,0 +1,10 @@
+$ docker push localhost:5099/tally:latest   # v1
+latest: digest: sha256:117dacded7ad… size: 855
+$ docker push localhost:5099/tally:latest   # v2, same tag
+latest: digest: sha256:1eef12cc307e… size: 855
+$ docker run --rm localhost:5099/tally:latest
+v2
+$ docker run --rm localhost:5099/tally@sha256:117dacded7ad…   # pinned by digest
+v1
+# digest of the first push:  localhost:5099/tally@sha256:117dacded7ad…
+# digest of the second push: localhost:5099/tally@sha256:1eef12cc307e…

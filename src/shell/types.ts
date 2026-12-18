@@ -33,4 +33,5 @@ export interface ModuleMeta {
   units: UnitMeta[]
   glossary: Record<string, GlossaryEntry>
   Map?: ComponentType<{ units: UnitMeta[] }>
+  pages?: { id: string; title: string; load: () => Promise<{ default: ComponentType }> }[] // module-level pages (drill, field guide)
 }

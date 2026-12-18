@@ -1,0 +1,9 @@
+$ docker image ls --format '{{.Repository}}:{{.Tag}} {{.Size}}'   (selected)
+ubuntu:24.04 119MB
+debian:12-slim 116MB
+alpine:3.21 25MB
+python:3.12 1.64GB
+python:3.12-slim 179MB
+python:3.12-alpine 74.9MB
+gcr.io/distroless/python3-debian12:latest 80.3MB
+devcore-scratch:latest 1.99MB

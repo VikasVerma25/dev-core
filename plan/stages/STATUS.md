@@ -25,13 +25,16 @@ Last updated: 2026-12-18 · Stages: [`core-app.md`](core-app.md) · [`docker.md`
 | Stage | State | Notes |
 |---|---|---|
 | D0 Research | Done | `research/notes.md` and `sources.yaml`. Some items are still unconfirmed (listed in the notes). |
-| D1 Knowledge map | Mostly done | 24 units in `module.ts`, 27 glossary terms, host map. Per-unit ladder sheets exist only for written units. |
-| D2 Orientation (A0) | Draft built | Real recordings; L1 to L4 with checks; landscape; 4 "pick the tool" scenarios. |
+| D1 Knowledge map | Done | 24 units in `module.ts`, all written as drafts (L1 to L4 ladders); 35 glossary terms; host map. |
+| D2 Orientation (A0) | Draft built | Real recordings; L1 to L4 with checks; landscape; 4 "pick the tool" scenarios. A1 `why-containers` added later (shipping lab; drift and same-image runs tested against recordings). |
 | D3 Build cache (C1) | Draft, revised | Lab covers source, dependency, `.git/` and base-image changes and Dockerfile order; the model is tested against 6 real builds, and each modelled scenario shows its real build log. Simulation limits are listed in the lab. Waiting for the validation gate. |
 | D4 Process model | Draft built | D1 `pid1-and-signals` (model tested against 7 recordings), B1 `container-is-a-process` (namespace lab, 4 recordings) and B2 `docker-run-trace` (call-chain lab; error classifier tested against 8 recorded errors). Waiting for the validation gate. |
 | D5 Failure core | Draft built | D2 `exit-codes-restarts` (restart lab; model tested against the recorded backoff and outcomes), D3 `logs` (log disk lab; per-line sizes and rotation tested against recordings), G1 `memory-limits` (memory lab; tested against PID 1 and child OOM recordings), G2 `cpu-limits` (throttling lab; quota model tested against 3 recorded burst runs). Misconception resurfacing (core S5) not started. |
-| D6 Connectivity & storage | 2 of 6 | E1 `networking-basics` (packet-path lab; reachability model tested against 9 recorded requests), E2 `service-discovery` (DNS lab; tested against 7 recorded requests). E3 next. |
-| D7 onward | Not started | |
+| D6 Connectivity & storage | Draft built | E1 `networking-basics` (packet-path lab; reachability model tested against 9 recorded requests), E2 `service-discovery` (DNS lab; tested against 7 recorded requests), E3 `published-ports-firewall` (firewall lab; tested against 6 recorded requests), F1 `data-persistence` (data survival lab; tested against 5 recordings), F2 `permissions` (mount permissions lab; tested against 5 recorded writes), F3 `crlf-entrypoint` (entrypoint lab; tested against 4 recordings plus B2's exit 126). |
+| D7 Images & security | Draft built | C2 `image-anatomy` (tag drift lab; tested against recorded pushes and layers), C3 `build-secrets` (secret leak lab; tested against 4 recorded builds), C4 `multi-arch` (platform lab; tested against recordings on an x86_64 host), H1 `container-security` (isolation lab; capabilities decoded and tested against recordings), H2 `base-image-choice` (base image lab; facts tested against recordings). |
+| D8 Compose & production | Draft built | I1 `compose-startup-order` (startup lab; tested against Compose recordings), J1 `production-hygiene` (readiness review lab; every recorded check tested). |
+| D9 Capstone, drill, field guide | Draft built | `friday-deploy` capstone (incident lab; every clue is an existing recording, tested), interview drill at `#/docker/drill` (109 questions taken from the units' checks and interview blocks; a test keeps each in sync with its unit; self-rating gives a level profile), field guide at `#/docker/field-guide` (25 recorded error messages with meaning, first check and unit; a test checks each against its recording). |
+| D10 | Not started | |
 
 ### Recording environment
 A Docker 29.10.2 sandbox container on the shared capture host (cgroup v1, so cgroup v2 files cannot be recorded there). Capture scripts live next to their outputs in `modules/docker/recorded/*/capture.sh`.

@@ -1,0 +1,10 @@
+$ docker run --rm --user 10001:10001 --cap-drop ALL --read-only --tmpfs /tmp --security-opt no-new-privileges alpine:3.21 sh -c 'id; echo ok > /tmp/scratch && echo tmp-writable; touch /etc/x'
+uid=10001 gid=10001 groups=10001
+tmp-writable
+touch: /etc/x: Read-only file system
+(exit 1)
+$ docker inspect -f '{{.HostConfig.SecurityOpt}}' devcore-victim
+[]
+(exit 0)
+$ docker info --format '{{.SecurityOptions}}'
+[name=apparmor,profile=default name=seccomp,profile=builtin]

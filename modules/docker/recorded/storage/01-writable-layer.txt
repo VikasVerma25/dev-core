@@ -1,0 +1,14 @@
+$ docker run -d --name s1 alpine:3.21 sh -c 'echo order-42 > /data.txt; sleep 600'
+efb8b67cf572
+$ docker diff s1
+A /data.txt
+$ docker stop -t 1 s1
+s1
+$ docker start s1
+s1
+$ docker exec s1 cat /data.txt
+order-42
+$ docker rm -f s1
+s1
+$ docker run --rm alpine:3.21 cat /data.txt
+cat: can't open '/data.txt': No such file or directory

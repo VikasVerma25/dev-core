@@ -156,6 +156,34 @@ export const glossary = {
     unit: 'data-persistence',
     sources: ['docker-storage-overview'],
   },
+  capability: {
+    term: 'Capability',
+    short: 'One slice of root\'s power in Linux, such as mounting filesystems (SYS_ADMIN) or binding low ports (NET_BIND_SERVICE).',
+    explain:
+      'Linux splits what root may do into about 40 capabilities. Docker starts containers with 14 of them; --cap-drop and --cap-add change the set, and --privileged grants all.',
+    why: 'A process can keep only the powers it needs, so a compromise gains less.',
+    unit: 'container-security',
+    sources: ['docker-engine-run', 'man-capabilities'],
+  },
+  sbom: {
+    term: 'SBOM',
+    short: 'Software Bill of Materials: a machine-readable list of every package inside an image, with versions.',
+    explain:
+      'BuildKit generates one with docker buildx build --sbom=true, as a JSON document in the SPDX format (by default using a Syft-based scanner). Scanners match it against vulnerability databases.',
+    why: 'When a new vulnerability is announced, you can search the SBOMs instead of inspecting every image.',
+    unit: 'production-hygiene',
+    sources: ['docker-sbom-attestations', 'lab-dind29-production'],
+  },
+  entrypoint: {
+    term: 'Entrypoint',
+    short: 'The program a container runs as its main process (PID 1), set by ENTRYPOINT in the Dockerfile.',
+    explain:
+      'ENTRYPOINT names the executable; CMD supplies default arguments (or the whole command if there is no ENTRYPOINT). Often it is a small shell script that prepares the environment and then execs the app.',
+    why: 'It defines what "running the image" means, so everyone starts the app the same way.',
+    notToConfuse: 'CMD is easy to override with arguments to docker run; ENTRYPOINT needs --entrypoint.',
+    unit: 'crlf-entrypoint',
+    sources: ['dockerfile-reference'],
+  },
   network: {
     term: 'Network',
     short: 'A virtual network that containers attach to so they can talk to each other.',

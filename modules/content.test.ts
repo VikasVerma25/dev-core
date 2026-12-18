@@ -17,6 +17,7 @@ for (const mod of MODULES) {
 
     it('units: unique ids, known prereqs, parts exist', () => {
       expect(unitIds.size).toBe(mod.units.length)
+      for (const p of mod.pages ?? []) expect(unitIds.has(p.id) || p.id === 'glossary', `page ${p.id} shadows a unit`).toBe(false)
       for (const u of mod.units) {
         expect(mod.parts, u.id).toContain(u.part)
         for (const p of u.prereqs) expect(unitIds.has(p), `${u.id} → ${p}`).toBe(true)

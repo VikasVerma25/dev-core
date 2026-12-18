@@ -1,0 +1,12 @@
+$ cat Dockerfile
+FROM alpine:3.21
+RUN mkdir /seed && echo from-image > /seed/defaults.txt
+VOLUME /seed
+$ docker run --name s2 devcore-volimg true
+$ docker rm s2
+s2
+# volumes before: 1, after docker rm: 2 (s2's anonymous volume is left behind)
+$ docker run --name s3 devcore-volimg true
+$ docker rm -v s3
+s3
+# after docker rm -v: 2 (s3's volume was removed with it)

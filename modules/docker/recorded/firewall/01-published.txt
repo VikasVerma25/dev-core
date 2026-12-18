@@ -1,0 +1,10 @@
+$ docker run -d --name db -p 5432:8000 tally   # stands in for a database
+$ # from another machine: wget http://<host-ip>:5432/health
+{"status":"ok"}
+
+$ iptables -t nat -S DOCKER | grep 5432   # Docker rewrites the destination (DNAT)
+-A DOCKER ! -i docker0 -p tcp -m tcp --dport 5432 -j DNAT --to-destination <db-ip>:8000
+$ iptables -S FORWARD   # Docker's jumps; DOCKER-USER comes first
+-P FORWARD ACCEPT
+-A FORWARD -j DOCKER-USER
+-A FORWARD -j DOCKER-FORWARD

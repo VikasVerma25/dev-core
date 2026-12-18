@@ -1,0 +1,11 @@
+$ chown 1000:1000 /work/host/reports   # on the host
+$ docker run --rm -v /work/host/reports:/data devcore-worker sh -c 'touch /data/report.csv && ls -ln /data'
+total 0
+-rw-r--r--    1 1000     1000             0 Dec 18 16:12 report.csv
+(exit 0)
+$ chown 0:0 /work/host/reports   # back to root-owned
+# or run the container as the folder's owner (here root; on a laptop usually $(id -u):$(id -g)):
+$ docker run --rm --user 0:0 -v /work/host/reports:/data devcore-worker sh -c 'touch /data/report.csv && ls -ln /data'
+total 0
+-rw-r--r--    1 0        0                0 Dec 18 16:12 report.csv
+(exit 0)

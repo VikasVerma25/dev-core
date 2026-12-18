@@ -1,0 +1,19 @@
+$ docker buildx imagetools inspect --raw localhost:5099/tally:latest   (selected fields: an index listing the image manifest and an attestation)
+  "mediaType": "application/vnd.oci.image.index.v1+json"
+      "mediaType": "application/vnd.oci.image.manifest.v1+json"
+      "digest": "sha256:94a448b721b8…"
+      "size": 669
+        "architecture": "amd64"
+      "mediaType": "application/vnd.oci.image.manifest.v1+json"
+      "digest": "sha256:2d787c5092f1…"
+      "size": 836
+        "vnd.docker.reference.digest": "sha256:94a448b721b8…"
+        "vnd.docker.reference.type": "attestation-manifest"
+        "architecture": "unknown"
+$ docker save localhost:5099/tally:latest | tar -t   # top level
+blobs/
+blobs/sha256/
+index.json
+manifest.json
+oci-layout
+# plus 8 blobs (config, layers, manifests)

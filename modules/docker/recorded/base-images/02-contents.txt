@@ -1,0 +1,21 @@
+$ docker run --rm ubuntu:24.04 sh -c '<probe>'
+shell=yes pkg-manager=apt-get packages=92 libc=glibc
+$ docker run --rm debian:12-slim sh -c '<probe>'
+shell=yes pkg-manager=apt-get packages=88 libc=glibc
+$ docker run --rm alpine:3.21 sh -c '<probe>'
+shell=yes pkg-manager=apk packages=15 libc=musl
+$ docker run --rm python:3.12 sh -c '<probe>'
+shell=yes pkg-manager=apt-get packages=469 libc=glibc
+$ docker run --rm python:3.12-slim sh -c '<probe>'
+shell=yes pkg-manager=apt-get packages=87 libc=glibc
+$ docker run --rm python:3.12-alpine sh -c '<probe>'
+shell=yes pkg-manager=apk packages=38 libc=musl
+$ docker run --rm --entrypoint sh gcr.io/distroless/python3-debian12 -c true
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+(exit 127)
+$ docker run --rm gcr.io/distroless/python3-debian12 -c 'import sys, platform; print(sys.version.split()[0], platform.libc_ver())'
+3.11.2 ('glibc', '2.36')
+$ docker run --rm devcore-scratch   # FROM scratch + one static busybox binary
+hello from scratch
+$ docker run --rm --entrypoint sh devcore-scratch
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH

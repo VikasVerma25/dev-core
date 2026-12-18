@@ -1,0 +1,6 @@
+$ docker run --rm -v devcore-seed:/seed devcore-volimg ls /seed
+defaults.txt
+$ ls /work/bind   # an empty host folder
+(empty)
+$ docker run --rm -v /work/bind:/seed devcore-volimg ls /seed
+(nothing listed: the bind mount hides the image's /seed)

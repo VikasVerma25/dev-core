@@ -1,0 +1,5 @@
+# inside the container, the same folder:
+$ docker run --rm -v /work/host/reports:/data devcore-worker sh -c 'ls -ldn /data; ls -ld /data'
+drwxr-xr-x    2 0        0             4096 Dec 18 16:12 /data
+drwxr-xr-x    2 root     root          4096 Dec 18 16:12 /data
+(exit 0)

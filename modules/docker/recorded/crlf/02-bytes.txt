@@ -1,0 +1,4 @@
+$ head -n1 entrypoint.sh | od -c
+0000000   #   !   /   b   i   n   /   s   h  \r  \n
+0000013
+# the kernel looks for an interpreter named "/bin/sh\r", which does not exist

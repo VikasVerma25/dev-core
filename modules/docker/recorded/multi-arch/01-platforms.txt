@@ -1,0 +1,22 @@
+$ uname -m   # this machine
+x86_64
+$ docker buildx imagetools inspect alpine:3.21 | grep Platform
+Platform:    linux/amd64
+Platform:    unknown/unknown
+Platform:    linux/arm/v6
+Platform:    unknown/unknown
+Platform:    linux/arm/v7
+Platform:    unknown/unknown
+Platform:    linux/arm64/v8
+Platform:    unknown/unknown
+Platform:    linux/386
+Platform:    unknown/unknown
+Platform:    linux/ppc64le
+Platform:    unknown/unknown
+Platform:    linux/riscv64
+Platform:    unknown/unknown
+Platform:    linux/s390x
+Platform:    unknown/unknown
+$ docker run --rm alpine:3.21 uname -m
+x86_64
+(exit 0)

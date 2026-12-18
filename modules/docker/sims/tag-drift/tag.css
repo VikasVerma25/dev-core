@@ -1,0 +1,5 @@
+.tag-steps { margin: 0.3rem 0 0.7rem; padding-left: 1.3rem; display: grid; gap: 0.35rem; font-size: 0.86rem; }
+.tag-steps code { margin-right: 0.3rem; }
+.tag-push { color: var(--ink-2); }
+.tag-deploy { padding: 0.3rem 0.5rem; border-radius: 6px; border: 1px solid var(--ok); background: var(--ok-bg); }
+.tag-deploy[data-bad] { border-color: var(--fail); background: var(--fail-bg); color: var(--fail); }

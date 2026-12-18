@@ -1,0 +1,4 @@
+$ docker run --rm --entrypoint sh devcore-crlf /entrypoint.sh
+0000000   s   t   a   r   t   i   n   g       t   a   l   l   y  \r  \n
+0000020
+(the echoed text ends in \r: invisible in a terminal, but breaks paths, ports and comparisons)

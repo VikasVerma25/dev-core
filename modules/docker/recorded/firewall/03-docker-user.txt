@@ -1,0 +1,11 @@
+$ iptables -I DOCKER-USER -p tcp --dport 5432 -j DROP
+# after DNAT the packet's port is the container port (8000), so this rule never matches
+$ # from another machine: wget http://<host-ip>:5432/health
+{"status":"ok"}
+
+$ iptables -D DOCKER-USER -p tcp --dport 5432 -j DROP
+$ iptables -I DOCKER-USER -p tcp -m conntrack --ctorigdstport 5432 --ctdir ORIGINAL -j DROP
+$ # from another machine: wget http://<host-ip>:5432/health
+wget: download timed out
+
+$ iptables -D DOCKER-USER -p tcp -m conntrack --ctorigdstport 5432 --ctdir ORIGINAL -j DROP

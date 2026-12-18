@@ -1,0 +1,20 @@
+$ cat Dockerfile.run
+FROM alpine:3.21
+RUN echo built > /built.txt
+$ docker build --platform linux/arm64 -f Dockerfile.run -t devcore-arm-run .
+#5 0.166 exec /bin/sh: exec format error
+#5 ERROR: process "/bin/sh -c echo built > /built.txt" did not complete successfully: exit code: 255
+0.166 exec /bin/sh: exec format error
+(exit: build failed)
+$ cat Dockerfile.copy
+FROM alpine:3.21
+COPY hello.txt /hello.txt
+CMD ["cat", "/hello.txt"]
+$ docker build --platform linux/arm64 -f Dockerfile.copy -t devcore-arm-copy .
+sha256:914519b531c1…
+$ docker image inspect -f '{{.Os}}/{{.Architecture}}' devcore-arm-copy
+linux/arm64
+$ docker run --rm devcore-arm-copy
+WARNING: The requested image's platform (linux/arm64) does not match the detected host platform (linux/amd64/v3) and no specific platform was requested
+exec /bin/cat: exec format error
+(exit 255)

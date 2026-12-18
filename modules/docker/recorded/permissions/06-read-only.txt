@@ -1,0 +1,3 @@
+$ docker run --rm -v /work/host/reports:/data:ro --user 0:0 devcore-worker sh -c 'touch /data/x'
+touch: /data/x: Read-only file system
+(exit 1)

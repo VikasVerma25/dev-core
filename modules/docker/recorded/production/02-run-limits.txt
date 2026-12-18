@@ -1,0 +1,9 @@
+$ docker run -d --name devcore-prod --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
+    --memory 256m --pids-limit 100 --restart on-failure:5 --log-opt max-size=10m --log-opt max-file=3 devcore-prod:after
+$ docker inspect -f '{{.State.Health.Status}}' devcore-prod
+healthy
+$ docker inspect -f 'ReadonlyRootfs={{.HostConfig.ReadonlyRootfs}} CapDrop={{.HostConfig.CapDrop}} Memory={{.HostConfig.Memory}} PidsLimit={{.HostConfig.PidsLimit}} Restart={{.HostConfig.RestartPolicy.Name}}:{{.HostConfig.RestartPolicy.MaximumRetryCount}} Log={{.HostConfig.LogConfig.Config}}' devcore-prod
+ReadonlyRootfs=true CapDrop=[ALL] Memory=268435456 PidsLimit=100 Restart=on-failure:5 Log=map[max-file:3 max-size:10m]
+$ docker exec devcore-prod touch /app/x
+touch: cannot touch '/app/x': Read-only file system
+(exit 1)

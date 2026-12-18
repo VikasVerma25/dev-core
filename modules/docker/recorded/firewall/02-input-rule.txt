@@ -1,0 +1,5 @@
+$ iptables -I INPUT -p tcp --dport 5432 -j DROP
+$ # from another machine: wget http://<host-ip>:5432/health
+{"status":"ok"}
+
+$ iptables -D INPUT -p tcp --dport 5432 -j DROP

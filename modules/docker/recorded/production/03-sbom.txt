@@ -1,0 +1,11 @@
+$ docker buildx build --sbom=true -f Dockerfile.prod --output type=local,dest=sbom-out .
+(exit 0)
+$ ls sbom-out/*.json
+sbom.spdx.json
+$ grep -o '"SPDXID": *"SPDXRef-Package-[^"]*"' sbom.spdx.json | wc -l   # packages listed
+107
+$ grep -o '"name": *"\(flask\|requests\|openssl\|libc6\)"' sbom.spdx.json | sort -u
+"name": "flask"
+"name": "libc6"
+"name": "openssl"
+"name": "requests"
