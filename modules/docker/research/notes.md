@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/`, `recorded/crlf/`, `recorded/image-anatomy/`, `recorded/secrets/`, `recorded/multi-arch/`, `recorded/security/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/`, `recorded/crlf/`, `recorded/image-anatomy/`, `recorded/secrets/`, `recorded/multi-arch/`, `recorded/security/`, `recorded/base-images/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -379,3 +379,12 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
   seccomp default "disables around 44 system calls out of 300+"; "only trusted users should be allowed to control your
   Docker daemon"; docker group grants root-level privileges (docker-linux-postinstall). Not found in docs read: the
   socket-mount risk by name and `:ro` behaviour (both recorded).
+- `lab-dind29-base-images` (unit H2; images pulled 2026-12-18 and removed after): sizes ubuntu:24.04 119MB,
+  debian:12-slim 116MB, alpine:3.21 25MB, python:3.12 1.64GB, -slim 179MB, -alpine 74.9MB, distroless python3-debian12
+  80.3MB, scratch + static busybox 1.99MB. Packages: ubuntu 92, debian-slim 88, alpine 15, python:3.12 469, slim 87,
+  python-alpine 38; libc glibc except alpine (musl). distroless and scratch: `exec: "sh": executable file not found`
+  (127). distroless python3-debian12 runs Python 3.11.2 on glibc 2.36. pip's first wheel tag: slim
+  `cp312-cp312-manylinux_2_41_x86_64`, alpine `cp312-cp312-musllinux_1_2_x86_64`.
+- Docs (H2): best practices "built from a trusted source and keep it small", separate build and slimmer production
+  images, "rebuild your images regularly", pinning a digest opts "out of automated security fixes"; distroless "do not
+  contain package managers, shells"; `:debug` variants; python slim and alpine (musl caveat) variant notes; scratch.

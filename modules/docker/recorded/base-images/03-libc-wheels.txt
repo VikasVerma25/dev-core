@@ -1,0 +1,8 @@
+$ docker run --rm python:3.12-slim python -c '<version, platform, libc>'
+3.12.16 linux-x86_64 glibc
+$ docker run --rm python:3.12-alpine python -c '<version, platform, libc>'
+3.12.16 linux-x86_64 musl
+$ docker run --rm python:3.12-slim python -c 'from packaging import tags' (pip's vendored copy): first wheel tag
+cp312-cp312-manylinux_2_41_x86_64
+$ docker run --rm python:3.12-alpine python -c '...': first wheel tag
+cp312-cp312-musllinux_1_2_x86_64
