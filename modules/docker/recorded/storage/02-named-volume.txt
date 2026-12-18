@@ -1,0 +1,8 @@
+$ docker volume create devcore-data
+devcore-data
+$ docker run --rm -v devcore-data:/data alpine:3.21 sh -c 'echo order-42 > /data/orders.txt'
+# that container is gone (--rm); a new one mounts the same volume:
+$ docker run --rm -v devcore-data:/data alpine:3.21 cat /data/orders.txt
+order-42
+$ docker volume inspect -f '{{.Mountpoint}}' devcore-data
+/var/lib/docker/volumes/devcore-data/_data

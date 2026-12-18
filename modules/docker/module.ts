@@ -184,7 +184,22 @@ const units: UnitMeta[] = [
     sources: ['docker-packet-filtering', 'docker-firewall-iptables', 'docker-firewall-nftables', 'docker-install-ubuntu', 'docker-port-publishing', 'lab-dind29-firewall'],
     load: () => import('./units/FirewallUnit'),
   },
-  planned('data-persistence', P.storage, 'Where did my data go?', 'After docker rm, all test data is gone', ['build-cache']),
+  {
+    id: 'data-persistence',
+    part: P.storage,
+    title: 'Where did my data go?',
+    situation: 'After docker rm, all test data is gone',
+    prereqs: ['build-cache'],
+    status: 'draft',
+    ladder: {
+      L1: 'The writable layer dies with the container; named volumes outlive it',
+      L2: 'Named vs anonymous volumes, bind mounts, tmpfs; docker rm -v',
+      L3: 'Naming database volumes; backups; cleaning up volumes',
+      L4: 'Copy-on-first-mount, bind mounts hiding image content, volumes for write-heavy data; interview',
+    },
+    sources: ['docker-storage-overview', 'docker-volumes', 'docker-bind-mounts', 'docker-tmpfs', 'docker-cli-rm', 'dockerfile-reference', 'docker-overlay2', 'lab-dind29-storage'],
+    load: () => import('./units/StorageUnit'),
+  },
   planned('permissions', P.storage, 'Permission denied', 'The worker cannot write to a bind-mounted folder', ['data-persistence']),
   planned('crlf-entrypoint', P.storage, 'The file that does not exist', 'entrypoint.sh: no such file or directory', ['data-persistence']),
   {

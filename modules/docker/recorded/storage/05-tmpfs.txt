@@ -1,0 +1,12 @@
+$ docker run -d --name s4 --tmpfs /scratch:size=8m alpine:3.21 sleep 600
+31c6bbdad02b
+$ docker exec s4 sh -c 'echo tmp > /scratch/x; df -h /scratch | tail -1'
+tmpfs                     8.0M      4.0K      8.0M   0% /scratch
+$ docker exec s4 ls /scratch
+x
+$ docker stop -t 1 s4
+s4
+$ docker start s4
+s4
+$ docker exec s4 ls /scratch
+(empty after restart)
