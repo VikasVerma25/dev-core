@@ -1,0 +1,8 @@
+$ docker inspect -f '{{.NetworkSettings.Networks.devcore-net.IPAddress}}' db
+172.19.0.2
+# after: stop db, start another container on the network, start db again
+$ docker inspect ... db
+172.19.0.3
+$ docker run --rm --network devcore-net alpine:3.21 wget -qO- -T 2 http://db:8000/health
+{"status":"ok"}
+

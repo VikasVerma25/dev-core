@@ -1,0 +1,8 @@
+# 'db' is a Tally container on the default bridge network
+$ docker run --rm alpine:3.21 wget -qO- -T 2 http://db:8000/health
+wget: bad address 'db:8000'
+
+# by IP (172.18.0.2) it works:
+$ docker run --rm alpine:3.21 wget -qO- -T 2 http://172.18.0.2:8000/health
+{"status":"ok"}
+

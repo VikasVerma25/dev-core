@@ -1,0 +1,3 @@
+# 'db' does not exist yet
+$ docker run --rm --network devcore-net tally python -c '<connect to db:8000>'
+URLError <urlopen error [Errno -2] Name or service not known>

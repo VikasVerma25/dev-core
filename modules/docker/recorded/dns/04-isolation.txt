@@ -1,0 +1,12 @@
+$ docker network create devcore-other
+$ docker run --rm --network devcore-other alpine:3.21 wget -qO- -T 2 http://db:8000/health
+wget: bad address 'db:8000'
+
+# even by IP (172.19.0.3):
+$ docker run --rm --network devcore-other alpine:3.21 wget -qO- -T 2 http://172.19.0.3:8000/health
+wget: download timed out
+
+$ docker network connect devcore-other db
+$ docker run --rm --network devcore-other alpine:3.21 wget -qO- -T 2 http://db:8000/health
+{"status":"ok"}
+

@@ -1,0 +1,9 @@
+.dns-controls { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.dns-controls legend { font-size: 0.78rem; color: var(--ink-2); padding: 0; margin-bottom: 0.2rem; }
+.dns-nets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.7rem; }
+.dns-net { border: 1px dashed var(--line); border-radius: 10px; padding: 0.4rem; min-height: 5.5rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.dns-net[data-client] { border-style: solid; border-color: var(--primary); }
+.dns-box { padding: 0.25rem 0.5rem; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); font-size: 0.8rem; text-align: center; }
+.dns-box.client { border-color: var(--primary); }
+.dns-why { margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; border-radius: var(--r-md); background: var(--fail-bg); color: var(--fail); font-size: 0.86rem; }
+.dns-why[data-ok] { background: var(--ok-bg); color: var(--ok); }

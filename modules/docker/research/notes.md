@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -298,3 +298,11 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
   host can reach all ports of containers on bridge networks, remote hosts only published ones (nat gateway mode).
   `host-gateway` "resolves to the internal IP address of the host". Not stated in docs: the name `docker-proxy`
   (recorded in netstat), and that apps must listen on 0.0.0.0 (recorded behaviour, taught as such).
+- `lab-dind29-dns` (unit E2): default bridge → `wget: bad address 'db:8000'`, by IP ok. User-defined network: name and
+  `--network-alias` resolve; resolv.conf `nameserver 127.0.0.11`, `options ndots:0`. db's IP 172.19.0.2 → .3 after
+  stop / another container started / start; name still works. Client on another network: name → bad address, IP →
+  `download timed out`; after `docker network connect`, name works. Name missing (db not started) → Python
+  `Name or service not known`.
+- Docs (E2): default bridge "cannot refer to each other by name" (--link is legacy); user-defined bridges "provide
+  automatic DNS resolution"; "embedded DNS server address is 127.0.0.11"; Compose creates `<project>_default` and
+  assigns container IPs "dynamically ... each time a container starts".
