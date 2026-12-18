@@ -27,6 +27,22 @@ Guidance for Claude (and other contributors) working in this repo. Read [`README
 6. **Depth includes failure.** Each unit covers real failure modes, troubleshooting and interview questions with
    follow-ups.
 
+## Design (Instrument)
+
+Every topic uses the "Instrument" design system; the spec is [`plan/redesign/REDESIGN.md`](plan/redesign/REDESIGN.md) and
+the tokens live in `src/index.css`.
+
+- **One chassis, many topics.** A new module brings only a `theme` in `modules/<module>/module.ts` (accent pair per
+  theme, motif name, default canvas mode). Move it from `PLANNED_TOPICS` to `MODULES` in `src/modules.ts` when it ships.
+- **Clay = pressable.** Only buttons, toggles, segmented controls and chips that act. Panels, rows and canvases are flat
+  with `--ln` hairlines. Use the new token names (`--s1`, `--ln`, `--acc`, `--hit`/`--miss`/`--fail`), not legacy aliases.
+- **Type:** Instrument Serif for display moments only, Geist for UI and reading, Geist Mono for anything a machine prints.
+  Icons are inline SVG, never emoji.
+- **Units** use the `.bench` workspace (rail, story, instrument); a unit may set `canvas` to override the module default.
+  Provenance is a border style: Recorded solid, Simulated dashed, Illustrative dotted.
+- **Accessibility:** keyboard operable, visible focus, text contrast ≥ 4.5:1, reduced-motion end states. Show new
+  primitives in the design lab (`#/lab/design`).
+
 ## Code conventions
 
 - **Simulations** are a pure `model.ts` (plus `model.test.ts`) and a view. If recordings exist, the test must assert
