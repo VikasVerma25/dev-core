@@ -6,8 +6,9 @@ import './shell.css'
 
 const DesignLab = lazy(() => import('./DesignLab'))
 const UNIT_PAGES = new Map(MODULES.flatMap((m) => m.units.flatMap((u) => (u.load ? [[`${m.id}/${u.id}`, lazy(u.load)] as const] : []))))
+const MODULE_PAGES = new Map(MODULES.flatMap((m) => (m.pages ?? []).map((p) => [`${m.id}/${p.id}`, lazy(p.load)] as const)))
 
-// Hash routes: #/ · #/lab/design · #/:module · #/:module/glossary[/:term] · #/:module/:unit
+// Hash routes: #/ · #/lab/design · #/:module · #/:module/glossary[/:term] · #/:module/:page · #/:module/:unit
 function useRoute() {
   const [hash, setHash] = useState(location.hash)
   useEffect(() => {
@@ -32,6 +33,7 @@ export function Shell() {
   else if (a === 'lab' && b === 'design') page = <DesignLab />
   else if (mod && !b) page = <ModuleHome mod={mod} />
   else if (mod && b === 'glossary') page = <Glossary mod={mod} focus={c} />
+  else if (mod && MODULE_PAGES.has(`${mod.id}/${b}`)) page = createElement(MODULE_PAGES.get(`${mod.id}/${b}`)!, { key: b })
   else if (mod && unit && UNIT_PAGES.has(`${mod.id}/${unit.id}`)) page = createElement(UNIT_PAGES.get(`${mod.id}/${unit.id}`)!, { key: unit.id })
   else if (mod && unit) page = <Planned mod={mod} unit={unit} />
   else page = <NotFound />
@@ -47,6 +49,7 @@ export function Shell() {
           <nav aria-label="Module">
             <a href={`#/${mod.id}`}>{mod.title}</a>
             <a href={`#/${mod.id}/glossary`}>Glossary</a>
+            {mod.pages?.map((p) => <a key={p.id} href={`#/${mod.id}/${p.id}`}>{p.title}</a>)}
           </nav>
         )}
       </header>

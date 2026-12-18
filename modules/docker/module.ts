@@ -400,4 +400,5 @@ export const docker: ModuleMeta = {
   units,
   glossary,
   Map: HostMap,
+  pages: [{ id: 'drill', title: 'Interview drill', load: () => import('./DrillPage') }],
 }
