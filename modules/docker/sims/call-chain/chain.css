@@ -1,11 +1,11 @@
 .chain-controls { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.chain-controls legend { font-size: 0.78rem; color: var(--ink-2); padding: 0; margin-bottom: 0.2rem; }
+.chain-controls legend { font-size: 0.78rem; color: var(--ink2); padding: 0; margin-bottom: 0.2rem; }
 .chain { list-style: none; margin: 0 0 0.6rem; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
-.chain li { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.45rem 0.7rem; border-radius: 8px; border: 1px solid var(--line); border-left: 4px solid var(--line); background: var(--surface-2); opacity: 0.55; font-size: 0.86rem; transition: opacity var(--t-med) var(--ease); }
-.chain li small { color: var(--ink-2); }
-.chain li[data-at] { opacity: 1; border-left-color: var(--primary); }
+.chain li { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.45rem 0.7rem; border-radius: 8px; border: 1px solid var(--ln); border-left: 4px solid var(--ln); background: var(--s2); opacity: 0.55; font-size: 0.86rem; transition: opacity var(--t-reveal) var(--ease); }
+.chain li small { color: var(--ink2); }
+.chain li[data-at] { opacity: 1; border-left-color: var(--acc); }
 .chain li[data-skip] { opacity: 0.4; border-style: dashed; }
-.chain li[data-stop] { border-left-color: var(--ok); }
+.chain li[data-stop] { border-left-color: var(--hit); }
 .chain li[data-fail] { border-left-color: var(--fail); background: var(--fail-bg); }
 .chain-verdict { font-weight: 600; font-size: 0.8rem; }
 .chain li[data-fail] .chain-verdict { color: var(--fail); }

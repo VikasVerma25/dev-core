@@ -29,7 +29,7 @@ export function Predict({
   return (
     <fieldset className="predict" disabled={locked}>
       <legend>
-        <span className="predict-tag">Predict</span> {question}
+        <span className="predict-tag">Your prediction</span> {question}
       </legend>
       {options.map((o) => (
         <label key={o.id} className="predict-opt">

@@ -22,7 +22,7 @@ export function Check({
         <span className="check-tag">Check</span> {question}
       </legend>
       {options.map((o) => (
-        <label key={o.id} className="predict-opt">
+        <label key={o.id} className="predict-opt" data-state={picked === o.id ? (o.correct ? 'right' : 'wrong') : undefined}>
           <input
             type="radio"
             name={name}

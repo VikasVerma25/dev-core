@@ -21,21 +21,21 @@
 .skip:focus { left: 1rem; top: 0.5rem; z-index: 10; background: var(--s2); color: var(--ink); padding: 0.4rem 0.8rem; border-radius: var(--r-ctl); }
 .topbar .sq { margin-right: 8px; }
 main:focus { outline: none; }
-.loading { padding: 2rem; color: var(--ink-2); }
+.loading { padding: 2rem; color: var(--ink2); }
 
 .page { max-width: 52rem; margin: 0 auto; padding: 2rem; }
 .page.wide { max-width: 72rem; }
 .page h1 { font-size: 2.1rem; }
 .page h1.display { font-size: clamp(48px, 7vw, 88px); line-height: 0.95; }
-.lead { font-size: 1.1rem; color: var(--ink-2); max-width: 40rem; }
-.eyebrow { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--secondary); font-weight: 600; margin: 0 0 0.3rem; }
+.lead { font-size: 1.1rem; color: var(--ink2); max-width: 40rem; }
+.eyebrow { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--acc); font-weight: 600; margin: 0 0 0.3rem; }
 
 
 
-.search input { width: 100%; font: inherit; padding: 0.6rem 0.9rem; border-radius: var(--r-md); border: 0; background: var(--surface-1); box-shadow: var(--clay-pressed); color: var(--ink); margin: 1rem 0; }
+.search input { width: 100%; font: inherit; padding: 0.6rem 0.9rem; border-radius: var(--r-canvas); border: 0; background: var(--s1); box-shadow: var(--press); color: var(--ink); margin: 1rem 0; }
 .glossary { margin: 0; }
-.gl-entry { padding: 1rem 0; border-bottom: 1px solid var(--line); scroll-margin-top: 5rem; }
-.gl-entry[data-focus] { background: var(--surface-2); border-radius: var(--r-md); padding: 1rem; }
+.gl-entry { padding: 1rem 0; border-bottom: 1px solid var(--ln); scroll-margin-top: 5rem; }
+.gl-entry[data-focus] { background: var(--s2); border-radius: var(--r-canvas); padding: 1rem; }
 .gl-entry dt { font-weight: 700; font-size: 1.1rem; }
 .gl-entry dd { margin: 0.3rem 0 0; }
 .gl-entry dd p { margin: 0.3rem 0; }
@@ -44,7 +44,7 @@ main:focus { outline: none; }
 .drill-setup, .drill-card { padding: 1.25rem 1.5rem; margin-top: 1.5rem; }
 .drill-card h2 { font-size: 1.3rem; }
 .drill-card textarea { width: 100%; margin: 0.5rem 0; font: inherit; }
-.drill-answer { background: var(--canvas); color: var(--ink); padding: 0.75rem 1rem; border-radius: 8px; }
+.drill-answer { background: var(--bg); color: var(--ink); padding: 0.75rem 1rem; border-radius: 8px; }
 .drill-profile { border-collapse: collapse; margin: 0.5rem 0 1rem; }
 .drill-profile th, .drill-profile td { text-align: left; padding: 0.35rem 1rem 0.35rem 0; }
 .drill-rate { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
@@ -53,7 +53,16 @@ main:focus { outline: none; }
 /* Module pages: field guide */
 .fg-list { display: grid; gap: 0.75rem; }
 .fg-entry { padding: 0.9rem 1.2rem; }
-.fg-entry dt code { background: var(--canvas); color: var(--ink); padding: 0.15rem 0.4rem; border-radius: 4px; word-break: break-word; }
+.fg-entry dt code { background: var(--bg); color: var(--ink); padding: 0.15rem 0.4rem; border-radius: 4px; word-break: break-word; }
 .fg-entry dd { margin: 0.4rem 0 0; }
 .fg-entry dd p { margin: 0.25rem 0; }
-.fg-exit { margin-left: 0.6rem; font-size: 0.85rem; color: var(--ink-2); }
+.fg-exit { margin-left: 0.6rem; font-size: 0.85rem; color: var(--ink2); }
+
+.topbar .crumbs { flex: 1; overflow: hidden; }
+.crumb-cur { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 700px) {
+  .topbar { padding: 0 12px; gap: 8px; }
+  .brand { font-size: 0; gap: 0; }
+  .crumbs > :nth-child(3), .crumbs > :nth-child(4) { display: none; }
+  .topbar .tabs { margin-left: 0; }
+}

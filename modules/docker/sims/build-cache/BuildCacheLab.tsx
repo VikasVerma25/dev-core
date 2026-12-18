@@ -100,6 +100,7 @@ export function BuildCacheLab(p: {
                       </small>
                     )}
                     {p.lens === 'internals' && <small className="key">key {short(res.key)}</small>}
+                    <span className="df-cost">{(res.cached ? 0 : row.cost).toFixed(1)} s</span>
                   </span>
                 )}
               </div>
@@ -121,10 +122,12 @@ export function BuildCacheLab(p: {
               .dockerignore: <code>.git/</code> {p.ignoreGit ? 'on' : 'off'}
             </button>
             <button type="button" className="clay-btn" onClick={p.onFreshRunner} title="Empty the build cache, like a brand-new CI machine">
-              ⚡ Fresh CI runner
+              <svg className="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8z" /></svg>
+              Fresh CI runner
             </button>
             <button type="button" className="clay-btn primary" onClick={p.onBuild} disabled={!enabled.length || !!p.warning}>
-              ▶ docker build
+              <svg className="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 3l9 5-9 5z" /></svg>
+              docker build
             </button>
           </div>
         </div>
