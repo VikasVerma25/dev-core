@@ -28,7 +28,7 @@ Every unit's situation comes from Tally's life, so problems connect instead of b
 | A0 | Day 1: "We ship Tally as containers." What does that mean? |
 | A1 | A teammate's laptop can't run Tally; CI fails with a different Python |
 | B1–B2 | Where is Tally actually running? `ps` on the host shows it |
-| C1 ★ | Tally's image is 1.2 GB; every one-line change costs 4 min of CI |
+| C1 ★ | Every one-line change to Tally reinstalls all dependencies in CI |
 | C2 | Prod runs a different `tally:latest` than staging |
 | C3 | A database password is found in a public Tally image |
 | C4 | Built on an M-series Mac, deploy fails: `exec format error` |
@@ -135,7 +135,7 @@ Each stage: goal · deliverables · review gate. Nothing moves to the next stage
 
 ### D3 — C1 Build cache (depth benchmark) ★
 **Goal:** the best unit on the platform; the template for "how deep is deep".
-- **Situation:** recorded CI log — one-line change in `app.py`, 4-minute rebuild, 1.2 GB image (real numbers from capture).
+- **Situation:** recorded build log: one-line change in `app.py`, `pip install` re-runs (3.3 s for Tally's two packages; image 207 MB). Only recorded numbers are quoted.
 - **L1:** what an image layer is; each Dockerfile instruction → a layer; why caching exists. Predict: "which steps re-run after changing app.py?" (M3).
 - **L2:** Build cache lab — reorder lines, change files (`app.py`, `requirements.txt`, `.git/`, `README.md`), toggle `.dockerignore`; watch the invalidation **cascade**. Fix Tally's Dockerfile (copy requirements first). Common errors: huge build context, stale `apt-get update` (M4).
 - **L3:** Production lens — CI minutes per week, image pull time across N servers, registry storage; ephemeral CI runners → cache export/import ⚠; image size budget. Break it ⚡: "fresh runner", "lockfile changed", "base image updated upstream".

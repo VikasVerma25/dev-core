@@ -68,8 +68,10 @@ export default function OrientationUnit() {
             That is the classic <i>“works on my machine”</i> problem.
           </p>
           <p>
-            Docker packages the app <b>together with everything it needs</b> into an <T id="image">image</T>, and runs it as an
-            isolated <T id="container">container</T> that behaves the same everywhere. You describe how to build the image in a{' '}
+            Docker packages the app <b>together with everything it needs in user space</b> (language runtime, libraries,
+            system packages, files) into an <T id="image">image</T>, and runs it as an
+            isolated <T id="container">container</T> that behaves the same wherever it runs. One thing is not packaged: the
+            operating system kernel. Every container uses the kernel of the machine it runs on. You describe how to build the image in a{' '}
             <T id="dockerfile" />, and share images through a <T id="registry">registry</T>.
           </p>
           <p>Step through the diagram on the right (▶ or the arrow keys). Then answer this:</p>
@@ -114,16 +116,16 @@ export default function OrientationUnit() {
           <p>
             The logs are whatever the app prints to its output. Notice Flask warns this is a development server: fine for learning, not for production.
           </p>
-          <Recorded title="Run a command inside the running container" env={ENV} text={rec('07-exec')} />
+          <Recorded title="Run a command inside the running container" env={ENV} text={rec('07-exec')} predict="docker exec runs ls /app inside the container. Which files will be listed?" />
           <p>
             Surprise: the Dockerfiles are inside the image too. <code>COPY . .</code> copied the whole folder because there is no{' '}
             <T id="dockerignore" />. Harmless here, but the same mistake ships <code>.git/</code> or secrets.{' '}
             <a href="#/docker/build-cache">The build cache unit</a> fixes it.
           </p>
-          <Recorded title="Stop it, look again, remove it" env={ENV} text={`${rec('08-stop')}\n${rec('09-ps-a')}\n${rec('10-rm')}`} />
+          <Recorded title="Stop it, look again, remove it" env={ENV} text={`${rec('08-stop')}\n${rec('09-ps-a')}\n${rec('10-rm')}`} predict="After docker stop, what status and exit code will docker ps -a show for Tally?" />
           <p>
-            <code>docker stop</code> took about ten seconds and the container ended with code <b>137</b>, which means it was
-            killed, not shut down cleanly. Tally ignored the polite stop signal. Why that happens to almost every app is its own
+            <code>docker stop</code> ended the container with exit code <b>137</b>, which means it was killed, not shut down
+            cleanly. Tally ignored the polite stop signal. Why that happens to almost every app is its own
             unit: <a href="#/docker/pid1-and-signals">the 10-second shutdown</a>.
           </p>
           <h3>When things go wrong on day one</h3>
@@ -131,7 +133,7 @@ export default function OrientationUnit() {
             <b>Port already in use.</b> Another container (or program) already holds host port 8000. Note the exit code{' '}
             <b>125</b>: Docker itself failed, not your app. And the container was still created, so its name is taken until you remove it.
           </p>
-          <Recorded title="Starting a second container on the same host port" env={ENV} text={rec('11-port-conflict')} />
+          <Recorded title="Starting a second container on the same host port" env={ENV} text={rec('11-port-conflict')} predict="Tally already publishes host port 8000. What happens when you start a second container with -p 8000:8000?" />
           <p>
             <b>Docker isn't reachable.</b> The <T id="docker-cli" /> could not talk to <T id="docker-engine" />: the engine is not
             running, the socket path is wrong, or your user lacks permission. (Recorded by pointing the CLI at a socket where nothing listens.)

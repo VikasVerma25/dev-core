@@ -1,0 +1,40 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.naive
+#1 transferring dockerfile: 148B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 46B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 206B done
+#5 DONE 0.0s
+
+#6 [3/4] COPY . .
+#6 CACHED
+
+#7 [2/4] WORKDIR /app
+#7 CACHED
+
+#8 [4/4] RUN pip install -r requirements.txt
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 exporting manifest sha256:42d09b11b16d0920a3900675352a876fb8c0abb3acb139764546dadeef39b500 done
+#9 exporting config sha256:e72e2be80197fc419bb19c42cbd54afa444a6c17cc64fb76dcccad08589e9a77 done
+#9 exporting attestation manifest sha256:1cbd34ddc5d8d09fb14d33c87f21abe5b7d319e5c4c29d057fe2109e0ee6b886 done
+#9 exporting manifest list sha256:d5569bf0be105f8e11a1cc375eb356c9d1a0fb70ff7bc756cdda1489b460c028 done
+#9 naming to docker.io/library/devcore-tally:naive done
+#9 unpacking to docker.io/library/devcore-tally:naive done
+#9 DONE 0.0s
+WARNING: current commit information was not captured by the build: failed to read current commit information with git rev-parse --is-inside-work-tree

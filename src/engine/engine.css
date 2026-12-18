@@ -99,3 +99,9 @@
 /* Long questions: keep the legend inside the box instead of straddling the border */
 .check legend, .predict legend { float: left; width: 100%; padding: 0 0 0.5rem; }
 .check legend + *, .predict legend + * { clear: both; }
+.rec-predict { padding: 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.rec-predict textarea { font: inherit; font-size: 0.9rem; border-radius: var(--r-sm); border: 1px solid #56607a; background: #2b3245; color: var(--term-ink); padding: 0.5rem; }
+.rec-predict .clay-btn { align-self: flex-start; }
+.rec-guess { margin: 0; padding: 0.5rem 0.8rem; background: #2b3245; font-size: 0.85rem; }
+.sim-limits { font-size: 0.85rem; color: var(--ink-2); }
+.sim-limits ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }

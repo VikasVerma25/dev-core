@@ -42,7 +42,7 @@ const units: UnitMeta[] = [
   {
     id: 'build-cache',
     part: P.images,
-    title: 'Why does every build take forever?',
+    title: 'Why does every build reinstall everything?',
     situation: 'A one-line change reinstalls every dependency',
     prereqs: ['orientation'],
     status: 'draft',

@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+.vercel
+
+# Recorded command output is content, not logs
+!modules/*/recorded/**/*.log
+assessment/**/my-answers/

@@ -1,8 +1,14 @@
-// Build cache model (Simulated). Mirrors the documented rules:
-// - each instruction's cache key = parent key + instruction text (+ contents of copied files for COPY)
+// Build cache model (Simulated) of ONE build stage. Mirrors the documented rules, and model.test.ts checks it
+// against six recorded builds (Docker 29.10.2, BuildKit):
+// - each instruction's cache key = parent key + instruction text (+ copied files for COPY, + base digest for FROM)
 // - RUN is keyed by its command string only, never by what it downloads
-// - the first miss invalidates every later step (their parent key changed)
-// - CMD only records image settings: BuildKit shows no build step for it (recorded run, Docker 29.10.2)
+// - a miss invalidates every later instruction that builds on it in this stage (their parent key changed)
+// - CMD only records image settings: BuildKit shows no build step for it
+// Simplifications (shown to learners in the lab):
+// - one stage only; with multi-stage builds, stages that do not depend on the changed one can stay cached
+// - files carry a version number instead of a content + metadata checksum (mode/ownership changes are not modelled)
+// - the base image is one version number standing in for the digest the tag resolves to
+// - .dockerignore is modelled only for .git/; no --no-cache, --pull, cache mounts or remote cache
 
 export type Kind = 'FROM' | 'WORKDIR' | 'COPY' | 'RUN' | 'CMD'
 
@@ -18,11 +24,12 @@ export interface Instruction {
 export interface BuildInput {
   steps: Instruction[]
   files: Record<string, number> // file name -> content version
+  base?: number // version of the image the FROM tag currently resolves to
   ignored: string[] // .dockerignore entries
   cache: ReadonlySet<string> // keys produced by earlier builds
 }
 
-export type Reason = 'cache-hit' | 'first-time' | 'files-changed' | 'parent-changed' | 'text-changed'
+export type Reason = 'cache-hit' | 'first-time' | 'files-changed' | 'parent-changed' | 'text-changed' | 'base-changed'
 
 export interface StepResult {
   id: string
@@ -35,14 +42,14 @@ export interface StepResult {
 export const contextFiles = (files: Record<string, number>, ignored: string[]) =>
   Object.keys(files).filter((f) => !ignored.includes(f))
 
-export function build({ steps, files, ignored, cache }: BuildInput): StepResult[] {
+export function build({ steps, files, ignored, cache, base = 0 }: BuildInput): StepResult[] {
   const results: StepResult[] = []
   let parent = 'scratch'
   let parentMissed = false
   for (const s of steps) {
     if (s.kind === 'CMD') continue
     const copied = s.kind === 'COPY' ? expand(s.copies ?? [], files, ignored) : []
-    const digest = copied.map((f) => `${f}@${files[f]}`).join(',')
+    const digest = s.kind === 'FROM' ? `base@${base}` : copied.map((f) => `${f}@${files[f]}`).join(',')
     const key = `${parent}>${s.text}#${digest}`
     const cached = cache.has(key)
     results.push({
@@ -73,6 +80,7 @@ function explain(
 ): Reason {
   if (parentMissed) return 'parent-changed'
   if (cache.size === 0) return 'first-time'
+  if (s.kind === 'FROM' && [...cache].some((k) => k.startsWith(`${parent}>${s.text}#`))) return 'base-changed'
   if (s.kind === 'COPY' && changed(s, parent, copied, files, cache).length) return 'files-changed'
   const sameParent = [...cache].some((k) => k.startsWith(`${parent}>`))
   return sameParent ? 'text-changed' : 'first-time'

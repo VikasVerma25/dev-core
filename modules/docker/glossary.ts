@@ -15,7 +15,7 @@ export const glossary = {
     term: 'Image',
     short: 'A read-only package of a filesystem plus settings that containers are started from.',
     explain:
-      'An image holds everything an app needs on disk (runtime, libraries, your code) and settings such as the start command. It never changes once built; you build a new image instead.',
+      'An image holds the user-space files an app needs (language runtime, libraries, system packages, your code) and settings such as the start command. It contains no kernel: containers run on the host\'s kernel. It never changes once built; you build a new image instead.',
     why: 'One artifact that runs the same on a laptop, in CI and on servers removes "works on my machine" differences.',
     notToConfuse: 'A container is a running instance of an image. One image can start many containers.',
     unit: 'image-anatomy',
@@ -34,7 +34,7 @@ export const glossary = {
     term: 'Build cache',
     short: 'Stored results of earlier build steps that Docker can reuse.',
     explain:
-      'When a step would produce the same result as before (same layer below, same instruction, same copied files), Docker reuses the stored layer instead of running the step again. The first step that cannot be reused forces every later step to run.',
+      'When a step would produce the same result as before (same layer below, same instruction, same copied files), Docker reuses the stored layer instead of running the step again. The first step that cannot be reused forces every later step that builds on it (in the same stage) to run.',
     why: 'Rebuilding only what changed turns minutes of work into seconds.',
     unit: 'build-cache',
     sources: ['docker-build-cache-invalidation'],
@@ -79,7 +79,7 @@ export const glossary = {
     term: 'Container',
     short: 'A running process started from an image, isolated from other processes on the same machine.',
     explain:
-      'It is an ordinary Linux process that the kernel gives its own view of files, network, process list and hostname, plus limits on CPU and memory. It shares the host kernel; there is no separate operating system inside.',
+      'It is an ordinary Linux process that the kernel gives its own view of files, network, process list and hostname, plus limits on CPU and memory. There is no separate kernel inside: the image may contain a Linux distribution\'s files, but every container uses the host\'s kernel.',
     why: 'Isolation without a full virtual machine: starts in moments and uses little overhead.',
     notToConfuse: 'A virtual machine runs its own kernel on emulated hardware. A container shares the host kernel.',
     unit: 'container-is-a-process',
@@ -169,7 +169,7 @@ export const glossary = {
     term: 'Port publishing',
     short: 'Making a container port reachable through a port on the host (-p 8080:80).',
     explain:
-      'Traffic to the host port is forwarded to the container port. Without publishing, a service inside the container is not reachable from outside the host.',
+      'Traffic to the host port is forwarded to the container port. Without publishing, the service is not reachable from outside the host; containers on the same Docker network can still reach it directly.',
     why: 'Containers have their own network; publishing is the explicit door in.',
     notToConfuse: 'EXPOSE in a Dockerfile only documents a port. It publishes nothing.',
     unit: 'networking-basics',

@@ -7,18 +7,36 @@ import { useUnitProgress } from '../../../src/engine/progress'
 import { RungRail, type Rung } from '../../../src/engine/RungRail'
 import { Recorded } from '../../../src/engine/Recorded'
 import { T } from './T'
-import naiveLog from '../recorded/build-cache/02-naive-after-app-edit.log?raw'
+const logs = import.meta.glob('../recorded/build-cache/*.log', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const log = (name: string) => logs[`../recorded/build-cache/${name}.log`]
+
+// Scenarios we actually ran: Dockerfile order + the single change + .dockerignore state -> recording
+const NAIVE = 'from,wd,all,pip,cmd'
+const ORDERED = 'from,wd,req,pip,all,cmd'
+const RECORDINGS: Record<string, [string, string]> = {
+  [`${NAIVE}|app.py|false`]: ['02-naive-after-app-edit', 'naive Dockerfile, app.py edited'],
+  [`${NAIVE}|app.py|true`]: ['02-naive-after-app-edit', 'naive Dockerfile, app.py edited'],
+  [`${ORDERED}|app.py|false`]: ['04-ordered-after-app-edit', 'dependency-first Dockerfile, app.py edited'],
+  [`${ORDERED}|app.py|true`]: ['04-ordered-after-app-edit', 'dependency-first Dockerfile, app.py edited'],
+  [`${ORDERED}|requirements.txt|false`]: ['08-ordered-after-requirements-edit', 'dependency-first Dockerfile, requirements.txt edited'],
+  [`${ORDERED}|requirements.txt|true`]: ['08-ordered-after-requirements-edit', 'dependency-first Dockerfile, requirements.txt edited'],
+  [`${NAIVE}|.git/|false`]: ['09b-naive-after-git-change', 'naive Dockerfile, new commit, no .dockerignore'],
+  [`${NAIVE}|.git/|true`]: ['10b-naive-dockerignore-after-git-change', 'naive Dockerfile, new commit, .git/ in .dockerignore'],
+  [`${ORDERED}|base|false`]: ['11b-base-after-upstream-update', 'base tag moved upstream, old base not cached locally'],
+  [`${ORDERED}|base|true`]: ['11b-base-after-upstream-update', 'base tag moved upstream, old base not cached locally'],
+}
 import { BuildCacheLab, type BuildRecord, type Row } from '../sims/build-cache/BuildCacheLab'
 import { build } from '../sims/build-cache/model'
 import './unit.css'
 
 const INITIAL: Row[] = [
+  // cost = seconds recorded for this step (pip install took 3.0–3.3 s; every other step 0.0 s)
   { id: 'from', kind: 'FROM', text: 'FROM python:3.12-slim', cost: 0, sizeMB: 0, enabled: true },
-  { id: 'wd', kind: 'WORKDIR', text: 'WORKDIR /app', cost: 0.2, sizeMB: 0, enabled: true },
-  { id: 'req', kind: 'COPY', text: 'COPY requirements.txt .', copies: ['requirements.txt'], cost: 0.3, sizeMB: 0, enabled: false },
-  { id: 'all', kind: 'COPY', text: 'COPY . .', copies: ['.'], cost: 1, sizeMB: 0, enabled: true },
-  { id: 'pip', kind: 'RUN', text: 'RUN pip install -r requirements.txt', cost: 10, sizeMB: 0, enabled: true },
-  { id: 'cmd', kind: 'CMD', text: 'CMD ["python", "app.py"]', cost: 0.2, sizeMB: 0, enabled: true },
+  { id: 'wd', kind: 'WORKDIR', text: 'WORKDIR /app', cost: 0, sizeMB: 0, enabled: true },
+  { id: 'req', kind: 'COPY', text: 'COPY requirements.txt .', copies: ['requirements.txt'], cost: 0, sizeMB: 0, enabled: false },
+  { id: 'all', kind: 'COPY', text: 'COPY . .', copies: ['.'], cost: 0, sizeMB: 0, enabled: true },
+  { id: 'pip', kind: 'RUN', text: 'RUN pip install -r requirements.txt', cost: 3.1, sizeMB: 0, enabled: true },
+  { id: 'cmd', kind: 'CMD', text: 'CMD ["python", "app.py"]', cost: 0, sizeMB: 0, enabled: true },
 ]
 const FILES = { 'app.py': 0, 'requirements.txt': 0, '.git/': 0 }
 const NAIVE_REBUILT = new Set(['all', 'pip'])
@@ -26,11 +44,11 @@ const NAIVE_REBUILT = new Set(['all', 'pip'])
 const steps = (log: string) => log.split('\n').filter((l) => /^#\d+ (\[\d|CACHED|DONE)/.test(l)).join('\n')
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function run(rows: Row[], files: Record<string, number>, ignoreGit: boolean, cache: Set<string>, n: number, trigger: string) {
+function run(rows: Row[], files: Record<string, number>, ignoreGit: boolean, cache: Set<string>, n: number, trigger: string, base = 0): BuildRecord {
   const steps = rows.filter((r) => r.enabled)
-  const results = build({ steps, files, ignored: ignoreGit ? ['.git/'] : [], cache })
+  const results = build({ steps, files, ignored: ignoreGit ? ['.git/'] : [], cache, base })
   const work = results.reduce((w, r) => w + (r.cached ? 0 : steps.find((x) => x.id === r.id)!.cost), 0)
-  return { n, trigger, results, work } satisfies BuildRecord
+  return { n, trigger, results, work }
 }
 
 // pip needs requirements.txt inside the image before it runs.
@@ -45,6 +63,7 @@ function problem(rows: Row[]) {
 export default function BuildCacheUnit() {
   const [rows, setRows] = useState(INITIAL)
   const [files, setFiles] = useState(FILES)
+  const [base, setBase] = useState(0)
   const [ignoreGit, setIgnoreGit] = useState(false)
   const [pending, setPending] = useState<string[]>([])
   const [cache, setCache] = useState(() => new Set(run(INITIAL, FILES, false, new Set(), 1, '').results.map((r) => r.key)))
@@ -75,11 +94,16 @@ export default function BuildCacheUnit() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  function doBuild(changes = pending, base = files, c = cache, label = '') {
-    const next = { ...base }
-    for (const f of changes) next[f as keyof typeof FILES]++
-    const rec = run(rows, next, ignoreGit, c, history.length + 1, [label, ...changes].filter(Boolean).join(', ') || 'no changes')
+  function doBuild(changes = pending, c = cache, label = '') {
+    const next = { ...files }
+    for (const f of changes) if (f in next) next[f as keyof typeof FILES]++
+    const nextBase = changes.includes('base') ? base + 1 : base
+    const rec = run(rows, next, ignoreGit, c, history.length + 1, [label, ...changes].filter(Boolean).join(', ') || 'no changes', nextBase)
+    const order = rows.filter((r) => r.enabled).map((r) => r.id).join(',')
+    const real = !label && changes.length === 1 ? RECORDINGS[`${order}|${changes[0]}|${ignoreGit}`] : undefined
+    if (real) rec.recording = { title: real[1], text: steps(log(real[0])) }
     setFiles(next)
+    setBase(nextBase)
     setFrame(reduceMotion() ? rec.results.length : 0)
     setPending([])
     setCache(new Set([...c, ...rec.results.map((r) => r.key)]))
@@ -111,12 +135,13 @@ export default function BuildCacheUnit() {
 
       <article className="bench-story">
         <p className="eyebrow">Docker · Images &amp; builds</p>
-        <h1>Why does every build take forever?</h1>
+        <h1>Why does every build reinstall everything?</h1>
         <div className="situation panel">
           <p>
-            You own <b>Tally</b>, a small Python API. You fix a typo in <code>app.py</code>, push, and CI starts building the
-            Docker image again. The log shows <code>pip install</code> downloading and installing every dependency, again,
-            for a one-line change. Ten times a day, for every developer.
+            You own <b>Tally</b>, a small Python API. You fix a typo in <code>app.py</code>, push, and CI builds the Docker
+            image again. The log shows <code>pip install</code> downloading and installing every dependency again, for a
+            one-line change. For Tally's two packages that costs about 3 seconds (recorded); every dependency you add makes
+            it longer, and it happens on every change, for every developer.
           </p>
         </div>
 
@@ -152,12 +177,13 @@ export default function BuildCacheUnit() {
               <Recorded
                 title="docker build after editing app.py (naive Dockerfile)"
                 env="Docker 29.10.2 · BuildKit · linux/amd64 · 2026-12-18"
-                text={steps(naiveLog)}
+                text={steps(log('02-naive-after-app-edit'))}
               />
               <p>
                 <code>COPY . .</code> copies the whole folder, including <code>app.py</code>, so its result changed. And because
-                every layer sits on top of the one below, <b>once one step misses the cache, every step after it misses too</b>,
-                even <code>pip install</code>, whose input (<code>requirements.txt</code>) never changed.
+                every layer sits on top of the one below, <b>once one step misses the cache, every later step that builds on it
+                misses too</b>, even <code>pip install</code>, whose input (<code>requirements.txt</code>) never changed. (In a
+                multi-stage build, stages that don't use the changed stage can still be cached.)
               </p>
             </div>
           )}
@@ -188,6 +214,11 @@ export default function BuildCacheUnit() {
             <summary>Hint</summary>
             Copy only <code>requirements.txt</code> first, install, and only then copy the rest of the code.
           </details>
+          <p>Then try each kind of change in the lab, predicting before you build. Each has a real recording to compare with:</p>
+          <ul>
+            <li><b>Dependency change:</b> edit <code>requirements.txt</code> with your fixed Dockerfile. What must rebuild?</li>
+            <li><b>Base image change:</b> the <code>python:3.12-slim</code> tag is moved to a patched image upstream. You did not pass <code>--pull</code>. Does Docker notice?</li>
+          </ul>
           <p>
             Two more everyday traps:
           </p>
@@ -207,13 +238,23 @@ export default function BuildCacheUnit() {
         <section ref={(el) => { sections.current[3] = el }} className="rung" aria-labelledby="l3">
           <h2 id="l3"><span className="rung-tag">L3</span> Production: the cache you don't have</h2>
           <p>
-            Switch to the <b>Production</b> lens. Each bar is how much work a build did. A good Dockerfile turns most code
-            changes into small bars.
+            Switch to the <b>Production</b> lens. Each bar is how long a build spent on work it could not reuse, using the step
+            times recorded for Tally. A good Dockerfile turns most code changes into near-zero bars.
+          </p>
+          <p>
+            Also try <b>Base image updated upstream</b>. In the recording, the machine had no local copy of the tag (like a
+            fresh CI runner), so BuildKit resolved the tag from the registry, got a new digest, and rebuilt every step after{' '}
+            <code>FROM</code>. Your cache was fine; the base under it moved. Good for picking up security fixes, and also why
+            builds can slow down or change "by themselves". Pin a digest (<code>FROM python:3.12-slim@sha256:…</code>) when you
+            need repeatable builds, and use <code>--pull</code> when you want to be sure you have the newest base. (A machine that
+            still holds the old tag locally may keep using it without <code>--pull</code>; that case is not recorded here.)
           </p>
           <p>
             Now press <b>⚡ Fresh CI runner</b> and build. Many CI systems give every job a brand-new machine, so the local cache
-            is empty and everything rebuilds, however good your Dockerfile is. In production setups, teams export the build cache
-            to a registry or the CI system's cache storage and import it on the next run.
+            is empty and everything rebuilds, however good your Dockerfile is. Teams fix this by exporting BuildKit's cache
+            (for example to a registry or the CI system's cache storage) and importing it on the next run. Which cache backends
+            work depends on the builder setup: with Docker's default builder, several of them need the containerd image store,
+            otherwise a separate <code>docker-container</code> builder.
           </p>
           <Check
             question="Locally, editing app.py now rebuilds in seconds. In CI it still reinstalls dependencies on every run. Most likely cause?"
@@ -231,7 +272,7 @@ export default function BuildCacheUnit() {
           <p>
             Switch to <b>Under the hood</b>. Each step's key combines its <b>parent key</b>, the <b>instruction text</b> and, for{' '}
             <code>COPY</code>/<code>ADD</code>, a <b>checksum of the copied files' contents and metadata</b> such as permissions (modification times alone don't count).
-            That is why one changed byte in <code>app.py</code> changes the <code>COPY</code> key, and why every key above it
+            For <code>FROM</code> it is the digest the tag resolves to. That is why one changed byte in <code>app.py</code> changes the <code>COPY</code> key, and why every key above it
             changes too: they all include it.
           </p>
           <p>
@@ -252,8 +293,8 @@ export default function BuildCacheUnit() {
             <p>
               Strong answer: it walks the Dockerfile in order. For each step it looks for a cached layer built from the same
               parent layer with the same instruction. For <code>COPY</code>/<code>ADD</code> it also compares checksums of
-              the files' contents and metadata (not mtime). For <code>RUN</code> it compares only the command string. The first miss invalidates every
-              later step.
+              the files' contents and metadata (not mtime). For <code>RUN</code> it compares only the command string. A miss invalidates the later
+              steps that build on it; independent stages of a multi-stage build can still hit the cache.
             </p>
             <p><i>Follow-up:</i> “So how do you force a fresh <code>apt-get update</code>?” Combine it with the install, pin versions, or build with <code>--no-cache</code>.</p>
           </details>
@@ -288,7 +329,7 @@ export default function BuildCacheUnit() {
           onEdit={(f) => setPending((p) => (p.includes(f) ? p.filter((x) => x !== f) : [...p, f]))}
           onIgnoreGit={() => setIgnoreGit((v) => !v)}
           onBuild={() => doBuild()}
-          onFreshRunner={() => doBuild(pending, files, new Set(), 'fresh runner')}
+          onFreshRunner={() => doBuild(pending, new Set(), 'fresh runner')}
         />
       </div>
     </div>
