@@ -1,127 +1,134 @@
-/* Design tokens — first cut (S1). Clay on chrome/controls, flat canvas for content. */
-:root {
-  color-scheme: light;
-  --bg: #e9ecf3;
-  --surface-1: #eef1f7;
-  --surface-2: #f5f7fb;
-  --canvas: #fbfcfe;
-  --ink: #1d2433;
-  --ink-2: #4a5468;
-  --line: #d5dae5;
-  --primary: #4b5bd6;
-  --primary-ink: #ffffff;
-  --secondary: #0f9b8e;
-  --ok: #18794e;
-  --ok-bg: #dff3e8;
-  --fail: #b42318;
-  --fail-bg: #fde4e1;
-  --warn: #9a5b00;
-  --warn-bg: #fdefd6;
-  --simulated: #7a4cc2;
-  --recorded: #0f6fb8;
-  --term: #222838;
-  --term-ink: #e4e8f1;
+/* DevCore "Instrument" tokens — drop-in replacement for the token block at the top of src/index.css.
+   Theme is chosen by [data-theme] on <html> (set before paint by the script in REDESIGN.md §1.2).
+   The second half maps the OLD token names onto the new ones so existing module/sim CSS keeps working. */
 
-  --clay-raised: 6px 6px 14px rgb(163 172 196 / 0.55), -6px -6px 14px rgb(255 255 255 / 0.9);
-  --clay-pressed: inset 4px 4px 8px rgb(163 172 196 / 0.55), inset -4px -4px 8px rgb(255 255 255 / 0.9);
-  --clay-soft: 3px 3px 8px rgb(163 172 196 / 0.45), -3px -3px 8px rgb(255 255 255 / 0.85);
-
-  --r-sm: 10px;
-  --r-md: 16px;
-  --r-lg: 24px;
-
-  --font-ui: 'Inter', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
-
-  --t-fast: 140ms;
-  --t-med: 280ms;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0B0D10;      /* app ground */
+  --s1: #111418;      /* canvas / instrument region */
+  --s2: #171B21;      /* controls, raised chips */
+  --s3: #1E232B;      /* selected nav row, pressed control */
+  --ln: #232830;      /* hairline */
+  --ln2: #323945;     /* stronger hairline, dot grid */
+  --ink: #ECEEF1;
+  --ink2: #A6ADB8;    /* secondary text, ≥ 7:1 on --bg */
+  --ink3: #868E9B;    /* tertiary / mono labels, ≥ 5:1 on --bg and --s2 */
+  --hit: #3DD68C;  --hit-bg: #0F2A1D;
+  --miss: #F5A524; --miss-bg: #2E2210;
+  --fail: #FF7A6E; --fail-bg: #3D1C19;
+  --rec: #7CC0F5;     /* Recorded provenance */
+  --sim: #BBA3FF;     /* Simulated provenance */
+  --term: #07090B; --term-ink: #D9DEE6; --term-dim: #8F98A6; --term-line: #1F252D;
+  --shadow-pop: 0 10px 24px -14px rgb(0 0 0 / 0.6);
+  --clay: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 1px rgb(0 0 0 / 0.5), 0 8px 18px -8px rgb(0 0 0 / 0.7);
+  --press: inset 0 2px 5px rgb(0 0 0 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.04);
+  /* topic accent: overridden per module (see REDESIGN.md §2). Default = Docker */
+  --acc: #4CB8EA; --acc-bg: #0E2A3A; --on-acc: #03131D;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --bg: #1b1f2a;
-    --surface-1: #212635;
-    --surface-2: #262c3d;
-    --canvas: #161a24;
-    --ink: #e6e9f2;
-    --ink-2: #a8b0c4;
-    --line: #333a4d;
-    --primary: #8391ff;
-    --primary-ink: #11142a;
-    --ok: #5fd39a;
-    --ok-bg: #173527;
-    --fail: #ff8a7d;
-    --fail-bg: #3d1c19;
-    --warn: #f2b84b;
-    --warn-bg: #3a2c12;
-    --simulated: #b897ff;
-    --recorded: #6cb8f5;
-    --clay-raised: 6px 6px 14px rgb(0 0 0 / 0.45), -5px -5px 12px rgb(255 255 255 / 0.04);
-    --clay-pressed: inset 4px 4px 8px rgb(0 0 0 / 0.5), inset -3px -3px 8px rgb(255 255 255 / 0.04);
-    --clay-soft: 3px 3px 8px rgb(0 0 0 / 0.4), -2px -2px 6px rgb(255 255 255 / 0.03);
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #F4F5F7;
+  --s1: #FFFFFF;
+  --s2: #EDEFF2;
+  --s3: #E4E7EB;
+  --ln: #DFE3E8;
+  --ln2: #C7CDD6;
+  --ink: #0D1015;
+  --ink2: #454D5A;
+  --ink3: #5E6673;
+  --hit: #12784A;  --hit-bg: #E2F4EA;
+  --miss: #9A5600; --miss-bg: #FBEFD9;
+  --fail: #B42318; --fail-bg: #FDE4E1;
+  --rec: #0F6FB8;
+  --sim: #6B3FC0;
+  --term: #0E1217; --term-ink: #D9DEE6; --term-dim: #8F98A6; --term-line: #1F252D; /* terminals stay dark in both themes */
+  --shadow-pop: 0 10px 24px -14px rgb(15 23 42 / 0.35);
+  --clay: inset 0 1px 0 #fff, 0 1px 2px rgb(15 23 42 / 0.10), 0 6px 14px -8px rgb(15 23 42 / 0.30);
+  --press: inset 0 2px 4px rgb(15 23 42 / 0.14);
+  --acc: #0A6FA8; --acc-bg: #E1F0F8; --on-acc: #FFFFFF;
+}
+
+:root {
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-ui: 'Geist', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+
+  --r-chip: 6px;  --r-ctl: 8px;  --r-canvas: 10px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+
+  --t-press: 120ms;   /* press / toggle */
+  --t-reveal: 220ms;  /* answer reveal after commit */
+  --t-step: 320ms;    /* one step of a cascade */
+  --t-progress: 600ms;/* level tick fill, only when a check is passed */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* ---- legacy aliases: keep existing module CSS working. Remove once nothing uses them. ---- */
+  --surface-1: var(--s1);
+  --surface-2: var(--s2);
+  --canvas: var(--bg);
+  --line: var(--ln);
+  --ink-2: var(--ink2);
+  --primary: var(--acc);
+  --primary-ink: var(--on-acc);
+  --secondary: var(--acc);
+  --ok: var(--hit);   --ok-bg: var(--hit-bg);
+  --warn: var(--miss); --warn-bg: var(--miss-bg);
+  --simulated: var(--sim);
+  --recorded: var(--rec);
+  --clay-raised: var(--clay);
+  --clay-soft: var(--clay);
+  --clay-pressed: var(--press);
+  --r-sm: var(--r-ctl);
+  --r-md: var(--r-canvas);
+  --r-lg: var(--r-canvas);
+  --t-fast: var(--t-press);
+  --t-med: var(--t-reveal);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --t-fast: 0ms; --t-med: 0ms; }
+  :root { --t-press: 0ms; --t-reveal: 0ms; --t-step: 0ms; --t-progress: 0ms; }
 }
 
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; min-height: 100%; }
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font: 16px/1.55 var(--font-ui);
-}
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--font-ui); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; }
 p { margin: 0 0 0.8em; }
 code, pre { font-family: var(--font-mono); font-size: 0.9em; }
-:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+a { color: var(--acc); text-underline-offset: 0.15em; }
 
-/* clay primitives */
+/* clay = pressable only */
 .clay-btn {
-  border: 0;
-  border-radius: var(--r-sm);
-  padding: 0.5em 0.9em;
-  background: var(--surface-1);
-  color: var(--ink);
-  box-shadow: var(--clay-soft);
-  font: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45em;
+  height: 40px; padding: 0 14px; border-radius: var(--r-ctl);
+  background: var(--s2); color: var(--ink); border: 1px solid var(--ln); box-shadow: var(--clay);
+  font: 500 14px/1 var(--font-ui); cursor: pointer;
+  transition: box-shadow var(--t-press) var(--ease), background var(--t-press) var(--ease);
 }
-.clay-btn:hover { transform: translateY(-1px); }
-.clay-btn:active, .clay-btn[aria-pressed='true'] { box-shadow: var(--clay-pressed); transform: none; }
-.clay-btn.primary { background: var(--primary); color: var(--primary-ink); }
-.clay-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.clay-btn.small { height: 32px; padding: 0 10px; font-size: 13px; }
+.clay-btn.tiny { height: 28px; padding: 0 8px; font-size: 12px; }
+.clay-btn:hover:not(:disabled) { background: var(--s3); }
+.clay-btn:active:not(:disabled), .clay-btn[aria-pressed='true'] { background: var(--s3); box-shadow: var(--press); }
+.clay-btn.primary { background: var(--acc); color: var(--on-acc); border-color: transparent; font-weight: 600; }
+.clay-btn.primary:hover:not(:disabled) { background: var(--acc); filter: brightness(1.08); }
+.clay-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.clay-btn svg, .icon { width: 15px; height: 15px; flex: none; }
 
-.panel {
-  background: var(--surface-1);
-  border-radius: var(--r-lg);
-  box-shadow: var(--clay-raised);
-  padding: 1.25rem;
-}
+.panel { background: var(--s1); border: 1px solid var(--ln); border-radius: var(--r-canvas); padding: 1.25rem; }
 
 .badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35em;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 0.2em 0.6em;
-  border-radius: 999px;
-  border: 1px solid currentColor;
+  display: inline-flex; align-items: center; gap: 0.4em; font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.04em; text-transform: uppercase; padding: 5px 8px; border-radius: var(--r-chip);
+  border: 1px solid currentColor; background: transparent;
 }
-.badge.simulated { color: var(--simulated); }
-.badge.recorded { color: var(--recorded); }
+.badge.recorded { color: var(--rec); border-style: solid; }
+.badge.recorded::before { content: '●'; font-size: 0.8em; }
+.badge.simulated { color: var(--sim); border-style: dashed; }
+.badge.simulated::before { content: '◇'; }
+.badge.illustrative { color: var(--ink3); border-style: dotted; }
+.badge.illustrative::before { content: '○'; }
 
-.sr-only {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip: rect(0 0 0 0); white-space: nowrap;
-}
-a { color: var(--primary); text-underline-offset: 0.15em; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

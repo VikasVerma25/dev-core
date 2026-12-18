@@ -7,6 +7,7 @@
 .topbar nav { display: flex; gap: 1rem; }
 .topbar a { color: var(--ink); text-decoration: none; font-size: 0.95rem; }
 .topbar a:hover { color: var(--primary); }
+.theme-toggle { margin-left: auto; }
 .brand { font-weight: 800; letter-spacing: -0.02em; font-size: 1.1rem; }
 main:focus { outline: none; }
 .loading { padding: 2rem; color: var(--ink-2); }
