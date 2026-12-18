@@ -272,6 +272,25 @@ export const glossary = {
     unit: 'docker-run-trace',
     sources: ['lab-dind29-process', 'docker-live-restore'],
   },
+  'restart-policy': {
+    term: 'Restart policy',
+    short: 'A rule that tells Docker whether to start a container again after it stops (docker run --restart).',
+    explain:
+      'no (the default) never restarts; on-failure restarts after a non-zero exit code, optionally at most N times; always restarts after any exit; unless-stopped is like always but respects a manual stop across daemon restarts. Docker waits longer before each repeated restart.',
+    why: 'Recovers from crashes and host reboots without a person starting the container by hand.',
+    notToConfuse: 'A restart policy reacts to the container exiting, not to a failing health check.',
+    unit: 'exit-codes-restarts',
+    sources: ['docker-restart-policies', 'lab-dind29-restarts'],
+  },
+  healthcheck: {
+    term: 'Health check',
+    short: 'A command Docker runs inside a container at intervals to decide if it is healthy (HEALTHCHECK, --health-cmd).',
+    explain:
+      'Exit 0 means healthy, 1 unhealthy. After a number of failures in a row the container is marked unhealthy in docker ps and docker inspect. Docker Engine by itself only reports the status; it does not restart the container.',
+    why: 'A process can be running yet useless (deadlocked, lost its database). A check tests what users actually need.',
+    unit: 'exit-codes-restarts',
+    sources: ['dockerfile-reference', 'lab-dind29-restarts'],
+  },
 } satisfies Record<string, GlossaryEntry>
 
 export type TermId = keyof typeof glossary

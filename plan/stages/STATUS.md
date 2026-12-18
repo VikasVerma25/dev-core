@@ -29,7 +29,8 @@ Last updated: 2026-12-18 · Stages: [`core-app.md`](core-app.md) · [`docker.md`
 | D2 Orientation (A0) | Draft built | Real recordings; L1 to L4 with checks; landscape; 4 "pick the tool" scenarios. |
 | D3 Build cache (C1) | Draft, revised | Lab covers source, dependency, `.git/` and base-image changes and Dockerfile order; the model is tested against 6 real builds, and each modelled scenario shows its real build log. Simulation limits are listed in the lab. Waiting for the validation gate. |
 | D4 Process model | Draft built | D1 `pid1-and-signals` (model tested against 7 recordings), B1 `container-is-a-process` (namespace lab, 4 recordings) and B2 `docker-run-trace` (call-chain lab; error classifier tested against 8 recorded errors). Waiting for the validation gate. |
-| D5 onward | Not started | |
+| D5 Failure core | 1 of 4 | D2 `exit-codes-restarts` (restart lab; model tested against the recorded backoff, on-failure and no-policy runs). D3 logs, G1 memory, G2 CPU next. |
+| D6 onward | Not started | |
 
 ### Recording environment
 A Docker 29.10.2 sandbox container on the shared capture host (cgroup v1, so cgroup v2 files cannot be recorded there). Capture scripts live next to their outputs in `modules/docker/recorded/*/capture.sh`.

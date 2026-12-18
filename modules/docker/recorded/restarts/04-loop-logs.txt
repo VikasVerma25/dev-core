@@ -1,0 +1,10 @@
+$ docker logs w1   # one container, every run's output
+13:19:43.682 import 4711: bad header row
+13:19:43.952 import 4711: bad header row
+13:19:44.293 import 4711: bad header row
+13:19:44.817 import 4711: bad header row
+13:19:45.754 import 4711: bad header row
+13:19:47.489 import 4711: bad header row
+13:19:50.841 import 4711: bad header row
+13:19:57.390 import 4711: bad header row
+13:20:10.361 import 4711: bad header row

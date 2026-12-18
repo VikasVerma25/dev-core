@@ -1,0 +1,19 @@
+$ docker events --since 1797599983 --until 1797600013 --filter container=w1 --filter event=start --filter event=die   # seconds after the first start, gap since the previous die
+   0.0 s  start
+   0.2 s  die
+   0.3 s  start  (0.1 s after the previous die)
+   0.4 s  die
+   0.6 s  start  (0.2 s after the previous die)
+   0.8 s  die
+   1.1 s  start  (0.3 s after the previous die)
+   1.3 s  die
+   2.1 s  start  (0.7 s after the previous die)
+   2.2 s  die
+   3.8 s  start  (1.6 s after the previous die)
+   4.0 s  die
+   7.2 s  start  (3.2 s after the previous die)
+   7.3 s  die
+  13.7 s  start  (6.4 s after the previous die)
+  13.9 s  die
+  26.7 s  start  (12.8 s after the previous die)
+  26.9 s  die

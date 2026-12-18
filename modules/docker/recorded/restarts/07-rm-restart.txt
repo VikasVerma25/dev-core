@@ -1,0 +1,5 @@
+$ docker run --rm --restart always python:3.12-slim true
+docker: conflicting options: cannot specify both --restart and --rm
+
+Run 'docker run --help' for more information
+exit code: 125
