@@ -1,0 +1,2 @@
+$ docker stats --no-stream --format '{{.Name}}  CPU {{.CPUPerc}}' c1   # during the --cpus 0.5 bursts
+c1  CPU 9.17%

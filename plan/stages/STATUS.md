@@ -29,7 +29,7 @@ Last updated: 2026-12-18 · Stages: [`core-app.md`](core-app.md) · [`docker.md`
 | D2 Orientation (A0) | Draft built | Real recordings; L1 to L4 with checks; landscape; 4 "pick the tool" scenarios. |
 | D3 Build cache (C1) | Draft, revised | Lab covers source, dependency, `.git/` and base-image changes and Dockerfile order; the model is tested against 6 real builds, and each modelled scenario shows its real build log. Simulation limits are listed in the lab. Waiting for the validation gate. |
 | D4 Process model | Draft built | D1 `pid1-and-signals` (model tested against 7 recordings), B1 `container-is-a-process` (namespace lab, 4 recordings) and B2 `docker-run-trace` (call-chain lab; error classifier tested against 8 recorded errors). Waiting for the validation gate. |
-| D5 Failure core | 3 of 4 | D2 `exit-codes-restarts` (restart lab; model tested against the recorded backoff and outcomes), D3 `logs` (log disk lab; per-line sizes and rotation tested against recordings), G1 `memory-limits` (memory lab; tested against PID 1 and child OOM recordings). G2 CPU next. |
+| D5 Failure core | Draft built | D2 `exit-codes-restarts` (restart lab; model tested against the recorded backoff and outcomes), D3 `logs` (log disk lab; per-line sizes and rotation tested against recordings), G1 `memory-limits` (memory lab; tested against PID 1 and child OOM recordings), G2 `cpu-limits` (throttling lab; quota model tested against 3 recorded burst runs). Misconception resurfacing (core S5) not started. |
 | D6 onward | Not started | |
 
 ### Recording environment

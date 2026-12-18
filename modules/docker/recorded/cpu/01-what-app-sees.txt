@@ -1,0 +1,9 @@
+$ docker run --rm --cpus 0.5 python:3.12-slim sh -c 'cat /sys/fs/cgroup/cpu/cpu.cfs_quota_us /sys/fs/cgroup/cpu/cpu.cfs_period_us'
+50000
+100000
+$ docker run --rm python:3.12-slim python -c 'import os; print(os.cpu_count(), len(os.sched_getaffinity(0)))'   # nproc, then usable CPUs
+nproc=8 os.cpu_count()=8 sched_getaffinity=8
+$ docker run --rm --cpus 0.5 python:3.12-slim python -c 'import os; print(os.cpu_count(), len(os.sched_getaffinity(0)))'   # nproc, then usable CPUs
+nproc=8 os.cpu_count()=8 sched_getaffinity=8
+$ docker run --rm --cpuset-cpus 0 python:3.12-slim python -c 'import os; print(os.cpu_count(), len(os.sched_getaffinity(0)))'   # nproc, then usable CPUs
+nproc=1 os.cpu_count()=8 sched_getaffinity=1
