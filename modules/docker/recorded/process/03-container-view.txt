@@ -1,0 +1,3 @@
+$ docker exec api sh -c '<list /proc>'   # inside the container: PID and command
+1	python app.py 
+7	sh -c for p in /proc/[0-9]*; do printf "%s\t%s\n" "${p#/proc/}" "$(tr "\0" " " < $p/cmdline)"; done 

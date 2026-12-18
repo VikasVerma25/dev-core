@@ -1,0 +1,8 @@
+$ uname -r   # host
+5.15.0-139-generic
+$ docker exec api uname -r
+5.15.0-139-generic
+$ hostname   # host
+8a6131f3f0cc
+$ docker exec api hostname
+a7c8e7afb1cf

@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -226,3 +226,13 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
 - `lab-dind29-orientation`: build, image ls, run, ps, logs, exec, stop (exit 137), rm; port conflict (exit 125); unreachable engine message.
 - `lab-dind29-build-cache`: see "Recorded cache cases" under Build. Image sizes 207 MB; cleanup in a later layer did not shrink the image.
 - `lab-dind29-pid1`: 7 stop cases (exec/shell form, Debian/Alpine, handler, `--init`), see M8 and `recorded/pid1/`. These agree with the 19.03 timings above (10 s/137 without handling, near-instant 143 with `--init`).
+- `lab-dind29-process` (unit B1): Tally is `python app.py` under `containerd-shim-runc-v2` on the host, PID 1 inside; same
+  `uname -r`; `-m 256m` → cgroup v1 `memory.limit_in_bytes` 268435456; SIGSTOP/SIGCONT from the host work. Namespace IDs:
+  ipc, mnt, net, pid, uts private; **cgroup and user shared with the host**. "Host" = the sandbox's Docker host (itself a
+  container on the capture host).
+  - `--network=host`: own UTS namespace (ID differs from the host's) but hostname = the host's. Docs agree on the separate
+    UTS namespace ("all containers, including those with `--network=host`, have their own UTS namespace"; docker-cli-run).
+  - cgroup namespace: dockerd documents `--default-cgroupns-mode` default `"private"` (docker-cli-dockerd) with no v1/v2
+    distinction, yet the container shared the host's cgroup namespace on this cgroup v1 sandbox. Why (v1 fallback or this
+    daemon's config) is **unconfirmed**; the unit states only the recorded behaviour.
+  - `--pid=host` container (default capabilities, root) sent SIGSTOP to a host process: exit 0, process stopped.

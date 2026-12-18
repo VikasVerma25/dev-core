@@ -1,0 +1,8 @@
+$ docker run --rm -v /work/view.sh:/view.sh:ro python:3.12-slim sh /view.sh
+processes:
+  1	sh /view.sh 
+  7	sh /view.sh 
+  8	cut -c1-80 
+hostname: b6038dfc491d
+network interfaces: eth0 lo 
+namespaces: pid:[4026534434] net:[4026534496] uts:[4026534432] 

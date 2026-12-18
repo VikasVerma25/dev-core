@@ -28,13 +28,16 @@ Last updated: 2026-12-18 · Stages: [`core-app.md`](core-app.md) · [`docker.md`
 | D1 Knowledge map | Mostly done | 24 units in `module.ts`, 27 glossary terms, host map. Per-unit ladder sheets exist only for written units. |
 | D2 Orientation (A0) | Draft built | Real recordings; L1 to L4 with checks; landscape; 4 "pick the tool" scenarios. |
 | D3 Build cache (C1) | Draft, revised | Lab covers source, dependency, `.git/` and base-image changes and Dockerfile order; the model is tested against 6 real builds, and each modelled scenario shows its real build log. Simulation limits are listed in the lab. Waiting for the validation gate. |
-| D4 Process model | 1 of 3 | D1 `pid1-and-signals` built; its model is tested against 7 real recordings. B1 and B2 not started. |
+| D4 Process model | 2 of 3 | D1 `pid1-and-signals` (model tested against 7 recordings) and B1 `container-is-a-process` (namespace lab, model tested against 4 recordings; 13 recorded outputs). B2 not started. |
 | D5 onward | Not started | |
 
 ### Recording environment
 A Docker 29.10.2 sandbox container on the shared capture host (cgroup v1, so cgroup v2 files cannot be recorded there). Capture scripts live next to their outputs in `modules/docker/recorded/*/capture.sh`.
 
-### Validation gate (before any new Docker unit)
+### Validation gate
+2026-12-18: the owner chose to continue with D4 before the gate below is complete. The gate still applies before
+any unit leaves "draft".
+
 Review feedback (2026-12-18): stabilise A0, C1 and D1 first. With no external learners available, the gate is the
 **self-assessment** in [`assessment/docker/`](../../assessment/docker/README.md) plus a technical review.
 1. Pre-assessment taken before the units, then post-assessment (transfer scenarios) at least a day after.

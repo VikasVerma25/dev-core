@@ -1,0 +1,2 @@
+$ docker run -d --name api -m 256m tally
+a7c8e7afb1cfde2815b989fe7b7f711b49d0095f5ec45744df875e93cfe6027a

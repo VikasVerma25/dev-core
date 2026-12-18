@@ -1,0 +1,6 @@
+$ kill -STOP 7921   # pause Tally from the host, like any process
+$ grep State /proc/7921/status
+State:	T (stopped)
+$ kill -CONT 7921
+$ grep State /proc/7921/status
+State:	S (sleeping)

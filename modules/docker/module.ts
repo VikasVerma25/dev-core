@@ -37,7 +37,22 @@ const units: UnitMeta[] = [
     load: () => import('./units/OrientationUnit'),
   },
   planned('why-containers', P.why, 'Works on my machine', "Tally runs on one laptop and fails on another", ['orientation']),
-  planned('container-is-a-process', P.process, 'A container is just a process', '`ps` on the host shows your "container" as an ordinary process', ['orientation']),
+  {
+    id: 'container-is-a-process',
+    part: P.process,
+    title: 'A container is just a process',
+    situation: '`ps` on the host shows your "container" as an ordinary process',
+    prereqs: ['orientation'],
+    status: 'draft',
+    ladder: {
+      L1: 'One process, two views: host PID vs PID 1; one shared kernel; Docker Desktop\'s VM',
+      L2: 'The seven namespace types; sharing one with --pid/--network/--uts=host; acting on a container from the host',
+      L3: 'cgroups vs namespaces; host monitoring; debugging slim images with --pid=container:',
+      L4: 'Namespace IDs; what is not isolated (user namespace, cgroup namespace on v1, the kernel); interview',
+    },
+    sources: ['man-namespaces', 'docker-cli-run', 'docker-cli-dockerd', 'docker-network-host', 'kernel-cgroup-v2', 'docker-security', 'docker-desktop-windows-install', 'lab-dind29-process'],
+    load: () => import('./units/ProcessUnit'),
+  },
   planned('docker-run-trace', P.process, 'What happens on docker run', 'What happens between Enter and the first log line?', ['container-is-a-process']),
   {
     id: 'build-cache',

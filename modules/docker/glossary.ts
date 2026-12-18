@@ -243,6 +243,35 @@ export const glossary = {
     unit: 'pid1-and-signals',
     sources: ['docker-cli-run'],
   },
+  namespace: {
+    term: 'Namespace',
+    short: 'A Linux kernel feature that gives a group of processes their own private view of one kind of resource.',
+    explain:
+      'There is one type per resource: PID (which processes you can see), network (interfaces, IPs, ports), mount (files), UTS (hostname), IPC, user (user IDs) and cgroup. A process inside a PID namespace sees only the processes in it, and gets its own numbering starting at 1. Docker puts each container in a fresh set of namespaces.',
+    why: 'Isolation without a second kernel: processes share one kernel but cannot see or touch each other\'s resources.',
+    notToConfuse: 'A namespace limits what a process can see; a cgroup limits how much it can use.',
+    unit: 'container-is-a-process',
+    sources: ['man-namespaces', 'docker-cli-run'],
+  },
+  cgroup: {
+    term: 'cgroup (control group)',
+    short: 'A Linux kernel feature that limits and measures how much CPU, memory and other resources a group of processes uses.',
+    explain:
+      'Docker creates a cgroup per container; docker run -m 256m writes the limit into it. Two versions exist: cgroup v1 (one tree per resource) and cgroup v2 (one unified tree, the default on current Linux distributions).',
+    why: 'Without limits, one busy container can starve every other process on the host.',
+    notToConfuse: 'A cgroup limits how much a process can use; a namespace limits what it can see.',
+    unit: 'memory-limits',
+    sources: ['kernel-cgroup-v2', 'docker-resource-constraints'],
+  },
+  shim: {
+    term: 'containerd-shim',
+    short: 'A small helper process that sits between containerd and each running container, as its parent.',
+    explain:
+      'On the host, a container\'s main process appears as a child of containerd-shim-runc-v2, not of dockerd. How the shim works in detail is covered in the docker run unit.',
+    why: 'Because the container is not a child of dockerd, Docker can be configured (live-restore) to keep containers running while dockerd is down.',
+    unit: 'docker-run-trace',
+    sources: ['lab-dind29-process', 'docker-live-restore'],
+  },
 } satisfies Record<string, GlossaryEntry>
 
 export type TermId = keyof typeof glossary

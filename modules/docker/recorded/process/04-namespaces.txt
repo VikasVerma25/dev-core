@@ -1,0 +1,16 @@
+$ ls -l /proc/7921/ns   # Tally's namespaces, read on the host
+cgroup -> cgroup:[4026531835]
+ipc -> ipc:[4026534433]
+mnt -> mnt:[4026534431]
+net -> net:[4026534435]
+pid -> pid:[4026534434]
+uts -> uts:[4026534432]
+user -> user:[4026531837]
+$ ls -l /proc/self/ns   # a host shell's namespaces
+cgroup -> cgroup:[4026531835]
+ipc -> ipc:[4026532738]
+mnt -> mnt:[4026532736]
+net -> net:[4026532740]
+pid -> pid:[4026532739]
+uts -> uts:[4026532737]
+user -> user:[4026531837]

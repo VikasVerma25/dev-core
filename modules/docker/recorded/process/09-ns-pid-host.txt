@@ -1,0 +1,14 @@
+$ docker run --rm --pid=host -v /work/view.sh:/view.sh:ro python:3.12-slim sh /view.sh
+processes:
+  1	/sbin/docker-init -- dind dockerd --host=unix:///var/run/docker.sock 
+  6	dockerd --host=unix:///var/run/docker.sock 
+  7831	sh -c rm -rf /work && mkdir -p /work && tar xf - -C /work && mv /work/fix
+  7840	sh /work/process/capture.sh 
+  8181	docker run --rm --pid=host -v /work/view.sh:/view.sh:ro python:3.12-slim 
+  8196	/usr/local/bin/containerd-shim-runc-v2 -namespace moby -id a9fc9f52737d18
+  8220	sh /view.sh 
+  8235	sh /view.sh 
+  8236	cut -c1-80 
+hostname: a9fc9f52737d
+network interfaces: eth0 lo 
+namespaces: pid:[4026532739] net:[4026534434] uts:[4026534432] 
