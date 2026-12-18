@@ -1,11 +1,12 @@
-import { createElement, lazy, Suspense, useEffect, useState } from 'react'
+import { createElement, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { UnitContext } from '../engine/UnitContext'
 import { recordVisit } from '../engine/visits'
 import { MODULES, PLANNED_TOPICS } from '../modules'
 import Home from './Home'
 import ModuleHome from './ModuleHome'
+import { Palette } from './Palette'
 import { useTheme } from './theme'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, RefObject } from 'react'
 import type { ModuleMeta, PlannedTopic, UnitMeta } from './types'
 import './shell.css'
 
@@ -30,11 +31,22 @@ export function Shell() {
   const unit = mod?.units.find((u) => u.id === b)
 
   const [theme] = useTheme()
+  const [searching, setSearching] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const closeSearch = () => { setSearching(false); trigger.current?.focus() }
   const unitReady = !!(mod && unit && UNIT_PAGES.has(`${mod.id}/${unit.id}`))
 
   useEffect(() => {
     if (!c) scrollTo(0, 0)
   }, [a, b, c])
+
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearching(true) }
+    }
+    addEventListener('keydown', on)
+    return () => removeEventListener('keydown', on)
+  }, [])
 
   useEffect(() => {
     if (mod && unit && unitReady) recordVisit(mod.id, unit.id)
@@ -62,7 +74,8 @@ export function Shell() {
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>
         Skip to content
       </a>
-      <Topbar mod={mod} unit={unit} b={b} />
+      <Topbar mod={mod} unit={unit} b={b} onSearch={() => setSearching(true)} trigger={trigger} />
+      {searching && <Palette onClose={closeSearch} />}
       <main id="main" tabIndex={-1}>
         <Suspense fallback={<p className="loading">Loading…</p>}>{page}</Suspense>
       </main>
@@ -140,7 +153,7 @@ const Mark = () => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3" /><path d="M6 13l3-6 2 4 1.5-2L14 13" /></svg>
 )
 
-function Topbar({ mod, unit, b }: { mod?: ModuleMeta; unit?: UnitMeta; b?: string }) {
+function Topbar({ mod, unit, b, onSearch, trigger }: { mod?: ModuleMeta; unit?: UnitMeta; b?: string; onSearch: () => void; trigger: RefObject<HTMLButtonElement | null> }) {
   const tabs = mod && [
     { id: '', title: 'Overview' },
     { id: 'glossary', title: 'Glossary' },
@@ -174,6 +187,11 @@ function Topbar({ mod, unit, b }: { mod?: ModuleMeta; unit?: UnitMeta; b?: strin
           )}
         </>
       )}
+      <button ref={trigger} type="button" className="search-btn" onClick={onSearch} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Search">
+        <svg className="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" /></svg>
+        <span>Search</span>
+        <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</kbd>
+      </button>
       <ThemeToggle />
     </header>
   )

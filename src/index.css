@@ -3,7 +3,7 @@
    The second half maps the OLD token names onto the new ones so existing module/sim CSS keeps working. */
 
 :root,
-:root[data-theme='dark'] {
+[data-theme='dark'] {
   color-scheme: dark;
   --bg: #0B0D10;      /* app ground */
   --s1: #111418;      /* canvas / instrument region */
@@ -27,7 +27,7 @@
   --acc: #4CB8EA; --acc-bg: #0E2A3A; --on-acc: #03131D;
 }
 
-:root[data-theme='light'] {
+[data-theme='light'] {
   color-scheme: light;
   --bg: #F4F5F7;
   --s1: #FFFFFF;
