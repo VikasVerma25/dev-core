@@ -1,0 +1,8 @@
+$ docker run -d --name a3 -p 8001:8000 tally python -c 'from app import app; app.run(port=8000)'
+$ docker logs a3 | grep Running
+ * Running on http://127.0.0.1:8000
+$ wget -qO- -T 2 http://localhost:8001/health
+wget: error getting response: Connection reset by peer
+
+$ docker exec a3 python -c 'import urllib.request as u; print(u.urlopen("http://localhost:8000/health").read())'   # from inside
+b'{"status":"ok"}\n'

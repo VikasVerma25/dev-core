@@ -1,0 +1,9 @@
+$ docker run -d --name a4 --expose 8000 tally   # same as EXPOSE 8000 in the Dockerfile
+$ docker port a4
+(no output)
+$ docker run -d --name a4 --expose 8000 -P tally
+$ docker port a4
+8000/tcp -> 0.0.0.0:32769
+$ wget -qO- -T 2 http://localhost:32769/health
+{"status":"ok"}
+

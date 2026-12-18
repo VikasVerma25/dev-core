@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -287,3 +287,14 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
   no limit p50 60 / max 61 ms (nr_throttled 0); `--cpus 1` p50 100 / max 109 (22 of 65 periods throttled);
   `--cpus 0.5` p50 200 / max 211 (47 of 90, 6.09 s throttled). docker stats during the 0.5 run: 9.17%. A simple
   quota model over start phases gives max 110 / 210 ms; recorded medians sat near the worst case.
+- `lab-dind29-ports` (unit E1; "the host" is the sandbox's Docker host): unpublished → host localhost:8000 refused,
+  container bridge IP answers. `-p 8000:8000` → `0.0.0.0:8000`, held by `docker-proxy`. App on 127.0.0.1 behind `-p` →
+  "Connection reset by peer" from the host, answers from inside. `--expose` alone: `docker port` empty; `-P` → random
+  port (32768, then 32769 on a rerun). `-p 127.0.0.1:…` → reachable on loopback, refused on the host's network
+  address. From another container, `localhost` is refused; `--add-host host.docker.internal:host-gateway` reaches the
+  host's published port.
+- Docs (E1, docker-port-publishing / docker-cli-run): default publish address is all host addresses (`0.0.0.0` and
+  `[::]`), "insecure by default"; before 28.0.0 hosts on the same L2 segment could reach ports published to localhost;
+  host can reach all ports of containers on bridge networks, remote hosts only published ones (nat gateway mode).
+  `host-gateway` "resolves to the internal IP address of the host". Not stated in docs: the name `docker-proxy`
+  (recorded in netstat), and that apps must listen on 0.0.0.0 (recorded behaviour, taught as such).
