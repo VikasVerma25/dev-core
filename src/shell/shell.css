@@ -31,17 +31,6 @@ main:focus { outline: none; }
 .eyebrow { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--secondary); font-weight: 600; margin: 0 0 0.3rem; }
 
 
-.parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1rem 2rem; margin-top: 2rem; }
-.part h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
-.part ol { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
-.part a {
-  display: flex; flex-direction: column; padding: 0.6rem 0.8rem; border-radius: var(--r-md);
-  background: var(--surface-1); box-shadow: var(--clay-soft); color: inherit; text-decoration: none;
-}
-.part a span { font-size: 0.85rem; color: var(--ink-2); }
-.part a small { font-size: 0.72rem; color: var(--ink-2); margin-top: 0.2rem; }
-.part li[data-status='planned'] a { box-shadow: none; background: transparent; border: 1px dashed var(--line); }
-.part li[data-status='draft'] a { border-left: 4px solid var(--primary); }
 
 .search input { width: 100%; font: inherit; padding: 0.6rem 0.9rem; border-radius: var(--r-md); border: 0; background: var(--surface-1); box-shadow: var(--clay-pressed); color: var(--ink); margin: 1rem 0; }
 .glossary { margin: 0; }
@@ -50,9 +39,6 @@ main:focus { outline: none; }
 .gl-entry dt { font-weight: 700; font-size: 1.1rem; }
 .gl-entry dd { margin: 0.3rem 0 0; }
 .gl-entry dd p { margin: 0.3rem 0; }
-.rungs { display: flex; gap: 0.3rem; margin-top: 0.35rem; }
-.rungs span { padding: 0 0.4rem; border-radius: 999px; border: 1px solid var(--line); font-size: 0.7rem; }
-.rungs span[data-proved] { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
 
 /* Module pages: interview drill */
 .drill-setup, .drill-card { padding: 1.25rem 1.5rem; margin-top: 1.5rem; }

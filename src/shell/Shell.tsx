@@ -1,9 +1,9 @@
 import { createElement, lazy, Suspense, useEffect, useState } from 'react'
-import { useProgress } from '../engine/progress'
 import { UnitContext } from '../engine/UnitContext'
 import { recordVisit } from '../engine/visits'
 import { MODULES, PLANNED_TOPICS } from '../modules'
 import Home from './Home'
+import ModuleHome from './ModuleHome'
 import { useTheme } from './theme'
 import type { CSSProperties } from 'react'
 import type { ModuleMeta, PlannedTopic, UnitMeta } from './types'
@@ -66,45 +66,6 @@ export function Shell() {
       <main id="main" tabIndex={-1}>
         <Suspense fallback={<p className="loading">Loading…</p>}>{page}</Suspense>
       </main>
-    </div>
-  )
-}
-
-function ModuleHome({ mod }: { mod: ModuleMeta }) {
-  const Map = mod.Map
-  const progress = useProgress()
-  return (
-    <div className="page wide">
-      <p className="eyebrow">{mod.track}</p>
-      <h1>{mod.title}</h1>
-      <p className="lead">{mod.tagline}</p>
-      {Map && <Map units={mod.units} />}
-      <h2 className="sr-only">All units</h2>
-      <div className="parts">
-        {mod.parts.map((part) => (
-          <section key={part} className="part">
-            <h3>{part}</h3>
-            <ol>
-              {mod.units.filter((u) => u.part === part).map((u) => (
-                <li key={u.id} data-status={u.status}>
-                  <a href={`#/${mod.id}/${u.id}`}>
-                    <b>{u.title}</b>
-                    <span>{u.situation}</span>
-                    {u.status === 'planned' && <small>Coming later</small>}
-                    {u.status !== 'planned' && (
-                      <small className="rungs" aria-label={`Levels proved: ${(progress[`${mod.id}/${u.id}`] ?? []).map((r) => `L${r}`).join(', ') || 'none'}`}>
-                        {([1, 2, 3, 4] as const).map((r) => (
-                          <span key={r} data-proved={progress[`${mod.id}/${u.id}`]?.includes(r) || undefined}>L{r}</span>
-                        ))}
-                      </small>
-                    )}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
-      </div>
     </div>
   )
 }
