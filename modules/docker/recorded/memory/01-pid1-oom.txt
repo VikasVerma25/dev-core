@@ -1,0 +1,9 @@
+$ docker run --name m1 -m 64m --memory-swap 64m python:3.12-slim python -c '<import 200 MB>'
+$ docker logs m1
+loaded 10 MB of the CSV
+loaded 20 MB of the CSV
+loaded 30 MB of the CSV
+loaded 40 MB of the CSV
+loaded 50 MB of the CSV
+$ docker inspect -f 'exit={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}} error={{.State.Error}}' m1
+exit=137 OOMKilled=true error=

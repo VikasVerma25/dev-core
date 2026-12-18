@@ -1,0 +1,6 @@
+$ docker inspect -f '{{.State.Pid}}' api
+7921
+$ ps -o pid,ppid,user,args   # on the host, filtered to the shim and Tally
+PID   PPID  USER     COMMAND
+ 7898     1 root     /usr/local/bin/containerd-shim-runc-v2 -namespace moby -id a7c8e7afb1cfde2815b989fe7b7f711b49d0095f5ec45744df875e93cfe6027a -address /var/run/docker/containerd/containerd.sock
+ 7921  7898 root     python app.py

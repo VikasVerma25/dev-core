@@ -1,0 +1,8 @@
+$ docker run --cpus 1 python:3.12-slim python -c '<20 bursts: 2 workers x 60 ms CPU, 1 s apart>'
+burst wall time ms: p50=100 p95=105 max=109
+$ cat <c1 cgroup>/cpu.stat   # cgroup v1: periods, throttled periods, throttled ns
+nr_periods 65
+nr_throttled 22
+throttled_time 1618916996
+$ cat <c1 cgroup>/cpuacct.usage   # total CPU ns used
+2780168735

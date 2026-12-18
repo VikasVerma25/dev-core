@@ -1,0 +1,10 @@
+$ docker run -d --name a1 tally
+$ docker port a1
+(no output)
+$ wget -qO- -T 2 http://localhost:8000/health
+wget: can't connect to remote host (127.0.0.1): Connection refused
+
+# the container's own address on the bridge network: 172.18.0.2
+$ wget -qO- -T 2 http://172.18.0.2:8000/health
+{"status":"ok"}
+

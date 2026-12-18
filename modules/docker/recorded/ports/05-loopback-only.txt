@@ -1,0 +1,10 @@
+$ docker run -d --name a5 -p 127.0.0.1:8002:8000 tally
+$ docker port a5
+8000/tcp -> 127.0.0.1:8002
+$ wget -qO- -T 2 http://127.0.0.1:8002/health
+{"status":"ok"}
+
+# the host's network address, the one other machines use (called from the host itself):
+$ wget -qO- -T 2 http://<host-ip>:8002/health
+wget: can't connect to remote host (<host-ip>): Connection refused
+

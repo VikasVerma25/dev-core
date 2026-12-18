@@ -1,0 +1,14 @@
+$ docker run -d --name m3 -m 64m --memory-swap 64m ... sh -c 'dd if=/dev/zero of=/tmp/big bs=1M count=200'   # writes a 200 MB file
+$ docker logs m3
+209715200 bytes (210 MB, 200 MiB) copied, 0.12047 s, 1.7 GB/s
+$ docker inspect -f 'Running={{.State.Running}} OOMKilled={{.State.OOMKilled}}' m3
+Running=true OOMKilled=false
+$ grep -E '^(cache|rss|total_inactive_file|hierarchical_memory_limit) ' <m3 cgroup>/memory.stat   # bytes, cgroup v1
+cache 62836736
+rss 229376
+hierarchical_memory_limit 67108864
+total_inactive_file 62836736
+$ cat <m3 cgroup>/memory.usage_in_bytes
+65691648
+$ docker stats --no-stream --format '{{.Name}}  {{.MemUsage}}  {{.MemPerc}}' m3
+m3  2.723MiB / 64MiB  4.25%

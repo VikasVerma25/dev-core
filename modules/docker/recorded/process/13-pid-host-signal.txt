@@ -1,0 +1,5 @@
+# on the host: sleep 300 is running as PID 8474
+$ docker run --rm --pid=host python:3.12-slim sh -c "kill -STOP 8474"
+exit code: 0
+$ grep State /proc/8474/status   # on the host
+State:	T (stopped)

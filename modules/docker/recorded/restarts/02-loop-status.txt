@@ -1,0 +1,4 @@
+$ docker ps --filter name=w1 --format '{{.Names}}  {{.Status}}'   # 30 s later
+w1  Restarting (1) 3 seconds ago
+$ docker inspect -f 'RestartCount={{.RestartCount}} ExitCode={{.State.ExitCode}} Restarting={{.State.Restarting}}' w1
+RestartCount=9 ExitCode=1 Restarting=true

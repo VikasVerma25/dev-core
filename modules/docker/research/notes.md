@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -226,3 +226,83 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
 - `lab-dind29-orientation`: build, image ls, run, ps, logs, exec, stop (exit 137), rm; port conflict (exit 125); unreachable engine message.
 - `lab-dind29-build-cache`: see "Recorded cache cases" under Build. Image sizes 207 MB; cleanup in a later layer did not shrink the image.
 - `lab-dind29-pid1`: 7 stop cases (exec/shell form, Debian/Alpine, handler, `--init`), see M8 and `recorded/pid1/`. These agree with the 19.03 timings above (10 s/137 without handling, near-instant 143 with `--init`).
+- `lab-dind29-process` (unit B1): Tally is `python app.py` under `containerd-shim-runc-v2` on the host, PID 1 inside; same
+  `uname -r`; `-m 256m` → cgroup v1 `memory.limit_in_bytes` 268435456; SIGSTOP/SIGCONT from the host work. Namespace IDs:
+  ipc, mnt, net, pid, uts private; **cgroup and user shared with the host**. "Host" = the sandbox's Docker host (itself a
+  container on the capture host).
+  - `--network=host`: own UTS namespace (ID differs from the host's) but hostname = the host's. Docs agree on the separate
+    UTS namespace ("all containers, including those with `--network=host`, have their own UTS namespace"; docker-cli-run).
+  - cgroup namespace: dockerd documents `--default-cgroupns-mode` default `"private"` (docker-cli-dockerd) with no v1/v2
+    distinction, yet the container shared the host's cgroup namespace on this cgroup v1 sandbox. Why (v1 fallback or this
+    daemon's config) is **unconfirmed**; the unit states only the recorded behaviour.
+  - `--pid=host` container (default capabilities, root) sent SIGSTOP to a host process: exit 0, process stopped.
+- `lab-dind29-run-trace` (unit B2): no separate containerd process; dockerd itself listens on `containerd.sock`
+  (Docker 29.8.0: "dockerd now uses the embedded containerd if no system containerd service is configured and containerd is
+  not installed"; experimental since 29.7.0; docker-relnotes-29). Shim's parent is PID 1 (docker-init), no `runc` process
+  while running. config.json: ociVersion 1.3.0, namespaces mount/network/time/uts/pid/ipc (no user, no cgroup), 14
+  bounding capabilities. Warm `docker run --rm … true` 0.28–0.38 s; cold run with pull of alpine:3.21 3.36–3.53 s, then
+  0.31 s. Events: create 0 ms, attach 1, start 88–115, die 281–312, destroy 286–317. Exit codes: CLI flag typo 125,
+  missing image 125 (pull access denied), `-m 1k` 125 (daemon: minimum 6MB), command not found 127, not executable 126
+  (both "OCI runtime create failed: runc create failed"), app's own exit 3.
+- `lab-host-process-layout` (19.03.11, read-only `ps` on the host engine): separate `containerd` process; each
+  `containerd-shim` is a child of containerd. Not shown in units.
+- **Docs, B2:** containerd runtime v2: "containerd, the daemon, does not directly launch containers"; the shim is a
+  sub-reaper and parent; containerd "reconnects to shims" when it boots (containerd-runtime-v2). OCI runtime: bundle =
+  `config.json` + root filesystem; operations create/start/kill/delete (+ state); states creating/created/running/stopped
+  (oci-runtime-spec, oci-runtime-bundle). Live restore: default off, "By default, when the Docker daemon terminates, it
+  shuts down running containers"; patch releases only; not for Windows containers (docker-live-restore).
+- `lab-dind29-restarts` (unit D2): `--restart always` crash loop (exit 1 after ~0.2 s): gaps between die and next start
+  0.1, 0.1–0.2, 0.3–0.4, 0.7–0.8, 1.6, 3.1–3.2, 6.3–6.4, 12.8 s (3 runs) = 100 ms doubling; at 30 s `Restarting (1)`,
+  RestartCount=9 (counts the scheduled restart). `docker logs` shows all runs. `docker stop` during the wait → stays
+  `Exited (1)`. `on-failure:3` → RestartCount=3, Exited (1); `on-failure` + exit 0 → no restart. `--rm --restart always`
+  → "conflicting options: cannot specify both --restart and --rm", exit 125. Health check failing (interval 1 s,
+  retries 2) under `--restart always`: unhealthy, FailingStreak=7, RestartCount=0, still running after 8 s.
+- **Docs, D2:** policies table and "starting successfully means that the container is up for at least 10 seconds"
+  (docker-restart-policies, verbatim). Backoff start 100 ms, doubling, 1-minute cap, reset after 10 s: docker run
+  reference, read only as a page summary; the doubling is confirmed by the recording, the cap is **unconfirmed**.
+- `lab-dind29-logs` (unit D3): default `json-file map[]`; 50,000 lines of 75 chars → 6972 KiB json-file (~143 B/line),
+  4,994,841 B with `local` (~100 B/line, all 50,000 lines kept, single file below 20 MB). `max-size=1m max-file=3` →
+  files of 1,000,047 / 1,000,080 / 138,788 B (1m = 10^6 bytes), `docker logs` keeps 14,980 lines (oldest 035021).
+  App writing `/tmp/tally.log`: `docker logs` 0 lines, `docker ps -s` size 1.88 MB. `docker system df` Containers
+  2.118 MB while container dirs held ~14 MB of logs → system df does not count log files. `docker rm` deletes the log.
+- **Docs, D3:** "By default, no log-rotation is performed"; local "recommended" and "to prevent disk-exhaustion";
+  local defaults 20m × 5, compressed; daemon log changes "only affect containers that are created after"; dual logging
+  cache 5 × 20 MB; delivery default blocking, non-blocking buffer default 1 MB and drops when full ("Applications are
+  likely to fail in unexpected ways when STDERR or STDOUT streams block"). Whether docs state that docker logs ignores
+  files inside the container: not stated (recorded instead).
+- `lab-dind29-memory` (unit G1, all under `-m 64m --memory-swap 64m`): import in 10 MiB chunks as PID 1 → logs stop at
+  50 MB, exit 137, OOMKilled=true, nothing logged. Same import in a child process → child return code -9, container
+  still running, exit 0, **OOMKilled=true** (confirms M16 nuance on 29.10.2). `dd` of a 200 MB file → not killed;
+  memory.stat cache 62.8 MB, rss 0.2 MB, usage_in_bytes 65.7 MB (at the limit), docker stats 2.7 MiB. `/proc/meminfo`
+  MemTotal = the host's (~32 GB) while the cgroup limit is 67108864; no `-m` → 9223372036854771712. A process holding
+  30 MiB shows 34.3 MiB in docker stats (~4.3 MiB Python overhead).
+- **Docs, G1:** `--memory-swap` = `--memory` → no swap; unset → as much swap as `--memory` if the host has swap; -1 →
+  unlimited. Without limits "the kernel may need to kill the host system's processes"; don't use `--oom-score-adj` /
+  `--oom-kill-disable` to circumvent; disable only with `-m` (docker-resource-constraints). docker stats subtracts cache
+  (docker-cli-stats). cgroup v2 `memory.max` hard limit, `memory.high` throttle that "never invokes the OOM killer",
+  `memory.events` oom / oom_kill (kernel-cgroup-v2). No Docker page read states that `-m` maps to `memory.max`.
+- `lab-dind29-cpu` (unit G2; the sandbox itself runs `--cpus 2` on 8 CPUs and reports nproc 8): `--cpus 0.5` →
+  `cpu.cfs_quota_us` 50000, `cpu.cfs_period_us` 100000. nproc / os.cpu_count / affinity: 8/8/8 with no limit and with
+  `--cpus 0.5`; `--cpuset-cpus 0` → nproc 1, cpu_count 8, affinity 1. Burst of 2 workers × 60 ms CPU, 20 times 1 s apart:
+  no limit p50 60 / max 61 ms (nr_throttled 0); `--cpus 1` p50 100 / max 109 (22 of 65 periods throttled);
+  `--cpus 0.5` p50 200 / max 211 (47 of 90, 6.09 s throttled). docker stats during the 0.5 run: 9.17%. A simple
+  quota model over start phases gives max 110 / 210 ms; recorded medians sat near the worst case.
+- `lab-dind29-ports` (unit E1; "the host" is the sandbox's Docker host): unpublished → host localhost:8000 refused,
+  container bridge IP answers. `-p 8000:8000` → `0.0.0.0:8000`, held by `docker-proxy`. App on 127.0.0.1 behind `-p` →
+  "Connection reset by peer" from the host, answers from inside. `--expose` alone: `docker port` empty; `-P` → random
+  port (32768, then 32769 on a rerun). `-p 127.0.0.1:…` → reachable on loopback, refused on the host's network
+  address. From another container, `localhost` is refused; `--add-host host.docker.internal:host-gateway` reaches the
+  host's published port.
+- Docs (E1, docker-port-publishing / docker-cli-run): default publish address is all host addresses (`0.0.0.0` and
+  `[::]`), "insecure by default"; before 28.0.0 hosts on the same L2 segment could reach ports published to localhost;
+  host can reach all ports of containers on bridge networks, remote hosts only published ones (nat gateway mode).
+  `host-gateway` "resolves to the internal IP address of the host". Not stated in docs: the name `docker-proxy`
+  (recorded in netstat), and that apps must listen on 0.0.0.0 (recorded behaviour, taught as such).
+- `lab-dind29-dns` (unit E2): default bridge → `wget: bad address 'db:8000'`, by IP ok. User-defined network: name and
+  `--network-alias` resolve; resolv.conf `nameserver 127.0.0.11`, `options ndots:0`. db's IP 172.19.0.2 → .3 after
+  stop / another container started / start; name still works. Client on another network: name → bad address, IP →
+  `download timed out`; after `docker network connect`, name works. Name missing (db not started) → Python
+  `Name or service not known`.
+- Docs (E2): default bridge "cannot refer to each other by name" (--link is legacy); user-defined bridges "provide
+  automatic DNS resolution"; "embedded DNS server address is 127.0.0.11"; Compose creates `<project>_default` and
+  assigns container IPs "dynamically ... each time a container starts".

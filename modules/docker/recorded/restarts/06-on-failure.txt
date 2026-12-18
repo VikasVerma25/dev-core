@@ -1,0 +1,9 @@
+$ docker run -d --name w2 --restart on-failure:3 ...   # crashes every time
+$ docker run -d --name w3 --restart on-failure ...     # exits 0
+$ docker ps -a --format 'table {{.Names}}\t{{.Status}}'   # 12 s later
+NAMES     STATUS
+w3        Exited (0) 11 seconds ago
+w2        Exited (1) 10 seconds ago
+$ docker inspect -f '{{.Name}} RestartCount={{.RestartCount}} ExitCode={{.State.ExitCode}}' w2 w3
+/w2 RestartCount=3 ExitCode=1
+/w3 RestartCount=0 ExitCode=0

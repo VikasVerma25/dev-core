@@ -1,0 +1,7 @@
+$ docker run --rm --memroy 256m python:3.12-slim true
+unknown flag: --memroy
+
+Usage:  docker run [OPTIONS] IMAGE [COMMAND] [ARG...]
+
+Run 'docker run --help' for more information
+exit code: 125

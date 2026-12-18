@@ -1,0 +1,6 @@
+$ docker run --rm devcore-does-not-exist:1.0 true
+Unable to find image 'devcore-does-not-exist:1.0' locally
+docker: Error response from daemon: pull access denied for devcore-does-not-exist, repository does not exist or may require 'docker login'
+
+Run 'docker run --help' for more information
+exit code: 125

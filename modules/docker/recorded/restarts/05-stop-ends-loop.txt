@@ -1,0 +1,4 @@
+$ docker stop w1
+w1
+$ docker ps -a --filter name=w1 --format '{{.Names}}  {{.Status}}'   # 3 s later
+w1  Exited (1) 6 seconds ago

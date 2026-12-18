@@ -1,0 +1,8 @@
+$ docker run -d --name a2 -p 8000:8000 tally
+$ docker port a2
+8000/tcp -> 0.0.0.0:8000
+$ wget -qO- -T 2 http://localhost:8000/health
+{"status":"ok"}
+
+$ netstat -tlnp | grep ':8000 '   # who listens on the host
+0.0.0.0:8000 19927/docker-proxy

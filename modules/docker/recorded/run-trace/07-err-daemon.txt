@@ -1,0 +1,5 @@
+$ docker run --rm -m 1k python:3.12-slim true
+docker: Error response from daemon: Minimum memory limit allowed is 6MB
+
+Run 'docker run --help' for more information
+exit code: 125

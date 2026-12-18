@@ -1,0 +1,11 @@
+$ docker version --format '{{range .Server.Components}}{{.Name}} {{.Version}}; {{end}}'
+Engine 29.10.2; containerd v2.4.2; runc 1.5.3; docker-init 0.19.0; 
+
+$ ps -o pid,ppid,args   # dockerd, the shim and the app (runc is not running: it exited after starting the app)
+PID   PPID  COMMAND
+    1     0 /sbin/docker-init -- dind dockerd --host=unix:///var/run/docker.sock
+    6     1 dockerd --host=unix:///var/run/docker.sock
+ 9680     1 /usr/local/bin/containerd-shim-runc-v2 -namespace moby -id 892251306ea92fddc7e883fcea1e3736e02ac42
+ 9705  9680 python -c import time; time.sleep(600)
+$ netstat -xlp | grep containerd.sock   # which process serves containerd's API
+6/dockerd /var/run/docker/containerd/containerd.sock

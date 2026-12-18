@@ -1,0 +1,12 @@
+$ sh /work/view.sh   # on the host, for comparison
+processes:
+  1	/sbin/docker-init -- dind dockerd --host=unix:///var/run/docker.sock 
+  6	dockerd --host=unix:///var/run/docker.sock 
+  7831	sh -c rm -rf /work && mkdir -p /work && tar xf - -C /work && mv /work/fix
+  7840	sh /work/process/capture.sh 
+  8456	sh /work/view.sh 
+  8457	sh /work/view.sh 
+  8458	cut -c1 80 
+hostname: 8a6131f3f0cc
+network interfaces: docker0 eth0 lo 
+namespaces: pid:[4026532739] net:[4026532740] uts:[4026532737] 

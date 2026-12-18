@@ -243,6 +243,63 @@ export const glossary = {
     unit: 'pid1-and-signals',
     sources: ['docker-cli-run'],
   },
+  namespace: {
+    term: 'Namespace',
+    short: 'A Linux kernel feature that gives a group of processes their own private view of one kind of resource.',
+    explain:
+      'There is one type per resource: PID (which processes you can see), network (interfaces, IPs, ports), mount (files), UTS (hostname), IPC, user (user IDs), cgroup and time. A process inside a PID namespace sees only the processes in it, and gets its own numbering starting at 1. Docker puts each container in a fresh set of namespaces.',
+    why: 'Isolation without a second kernel: processes share one kernel but cannot see or touch each other\'s resources.',
+    notToConfuse: 'A namespace limits what a process can see; a cgroup limits how much it can use.',
+    unit: 'container-is-a-process',
+    sources: ['man-namespaces', 'docker-cli-run'],
+  },
+  cgroup: {
+    term: 'cgroup (control group)',
+    short: 'A Linux kernel feature that limits and measures how much CPU, memory and other resources a group of processes uses.',
+    explain:
+      'Docker creates a cgroup per container; docker run -m 256m writes the limit into it. Two versions exist: cgroup v1 (one tree per resource) and cgroup v2 (one unified tree, the default on current Linux distributions).',
+    why: 'Without limits, one busy container can starve every other process on the host.',
+    notToConfuse: 'A cgroup limits how much a process can use; a namespace limits what it can see.',
+    unit: 'memory-limits',
+    sources: ['kernel-cgroup-v2', 'docker-resource-constraints'],
+  },
+  shim: {
+    term: 'containerd-shim',
+    short: 'A small helper process that sits between containerd and each running container, as its parent.',
+    explain:
+      'On the host, a container\'s main process appears as a child of containerd-shim-runc-v2, not of dockerd. How the shim works in detail is covered in the docker run unit.',
+    why: 'Because the container is not a child of dockerd, Docker can be configured (live-restore) to keep containers running while dockerd is down.',
+    unit: 'docker-run-trace',
+    sources: ['lab-dind29-process', 'docker-live-restore'],
+  },
+  'restart-policy': {
+    term: 'Restart policy',
+    short: 'A rule that tells Docker whether to start a container again after it stops (docker run --restart).',
+    explain:
+      'no (the default) never restarts; on-failure restarts after a non-zero exit code, optionally at most N times; always restarts after any exit; unless-stopped is like always but respects a manual stop across daemon restarts. Docker waits longer before each repeated restart.',
+    why: 'Recovers from crashes and host reboots without a person starting the container by hand.',
+    notToConfuse: 'A restart policy reacts to the container exiting, not to a failing health check.',
+    unit: 'exit-codes-restarts',
+    sources: ['docker-restart-policies', 'lab-dind29-restarts'],
+  },
+  healthcheck: {
+    term: 'Health check',
+    short: 'A command Docker runs inside a container at intervals to decide if it is healthy (HEALTHCHECK, --health-cmd).',
+    explain:
+      'Exit 0 means healthy, 1 unhealthy. After a number of failures in a row the container is marked unhealthy in docker ps and docker inspect. Docker Engine by itself only reports the status; it does not restart the container.',
+    why: 'A process can be running yet useless (deadlocked, lost its database). A check tests what users actually need.',
+    unit: 'exit-codes-restarts',
+    sources: ['dockerfile-reference', 'lab-dind29-restarts'],
+  },
+  'logging-driver': {
+    term: 'Logging driver',
+    short: 'The component that stores or forwards what a container writes to stdout and stderr.',
+    explain:
+      'json-file (the default) writes one JSON file per container on the host and does not rotate it unless told to. local rotates and compresses by default. Others (fluentd, awslogs, gcplogs, syslog …) send the output elsewhere; docker logs still works through a local cache.',
+    why: 'Separates "the app prints a line" from "where logs are kept", so the app needs no logging setup of its own.',
+    unit: 'logs',
+    sources: ['docker-logging-configure', 'docker-logging-json-file', 'docker-logging-local', 'docker-logging-dual'],
+  },
 } satisfies Record<string, GlossaryEntry>
 
 export type TermId = keyof typeof glossary

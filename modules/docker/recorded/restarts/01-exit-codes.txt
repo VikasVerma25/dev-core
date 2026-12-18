@@ -1,0 +1,9 @@
+$ docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+NAMES     STATUS
+x137      Exited (137) Less than a second ago
+x1        Exited (1) 1 second ago
+x0        Exited (0) 1 second ago
+$ docker inspect -f '{{.Name}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} error={{.State.Error}}' x0 x1 x137
+/x0 exit=0 oom=false error=
+/x1 exit=1 oom=false error=
+/x137 exit=137 oom=false error=

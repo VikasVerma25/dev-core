@@ -1,0 +1,5 @@
+# Tally is published on the host (port 8003); another container tries to reach it
+$ docker run --rm tally python -c '<GET>' http://localhost:8003/health
+URLError <urlopen error [Errno 111] Connection refused>
+$ docker run --rm --add-host host.docker.internal:host-gateway tally python -c '<GET>' http://host.docker.internal:8003/health
+b'{"status":"ok"}\n'

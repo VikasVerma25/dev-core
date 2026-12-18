@@ -1,0 +1,7 @@
+$ docker run --rm -m 64m python:3.12-slim sh -c 'grep MemTotal /proc/meminfo; cat /sys/fs/cgroup/memory/memory.limit_in_bytes'
+MemTotal:       32717868 kB
+67108864
+$ docker run --rm python:3.12-slim cat /sys/fs/cgroup/memory/memory.limit_in_bytes   # no -m
+9223372036854771712
+$ docker run --rm -m 64m python:3.12-slim python -c 'import os; print(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") // 2**20, "MiB")'
+31951 MiB

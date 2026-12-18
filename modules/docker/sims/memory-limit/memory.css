@@ -1,0 +1,11 @@
+.mem-controls { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.mem-controls legend { font-size: 0.78rem; color: var(--ink-2); padding: 0; margin-bottom: 0.2rem; }
+.mem-chart { position: relative; height: 160px; display: flex; align-items: flex-end; gap: 3px; padding: 0 0.2rem; border-bottom: 1px solid var(--line); }
+.mem-bar { flex: 1; background: var(--primary); border-radius: 3px 3px 0 0; transition: height var(--t-med) var(--ease); }
+.mem-bar[data-dead] { background: var(--fail); opacity: 0.6; }
+.mem-bar[data-none] { background: transparent; }
+.mem-limit { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--fail); font-size: 0.72rem; color: var(--fail); padding-left: 0.3rem; }
+.mem-result { margin: 0.6rem 0; padding: 0.6rem 0.8rem; border-radius: var(--r-md); background: var(--ok-bg); color: var(--ok); font-size: 0.86rem; }
+.mem-result[data-bad] { background: var(--fail-bg); color: var(--fail); }
+.mem-log { margin: 0; font-size: 0.78rem; max-height: 9rem; overflow: auto; background: var(--term); color: var(--term-ink); padding: 0.5rem; border-radius: var(--r-md); }
+@media (prefers-reduced-motion: reduce) { .mem-bar { transition: none; } }

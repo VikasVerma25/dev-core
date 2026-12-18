@@ -1,0 +1,5 @@
+$ docker run -d --name h1 --restart always --health-cmd 'exit 1' --health-interval 1s --health-retries 2 ...   # app keeps running
+$ docker ps --filter name=h1 --format '{{.Names}}  {{.Status}}'   # 8 s later
+h1  Up 8 seconds (unhealthy)
+$ docker inspect -f 'Health={{.State.Health.Status}} FailingStreak={{.State.Health.FailingStreak}} RestartCount={{.RestartCount}} Running={{.State.Running}}' h1
+Health=unhealthy FailingStreak=7 RestartCount=0 Running=true

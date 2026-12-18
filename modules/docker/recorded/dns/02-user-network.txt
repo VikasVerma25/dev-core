@@ -1,0 +1,18 @@
+$ docker network create devcore-net
+$ docker run -d --name db --network devcore-net --network-alias postgres tally
+$ docker run --rm --network devcore-net alpine:3.21 wget -qO- -T 2 http://db:8000/health
+{"status":"ok"}
+
+$ docker run --rm --network devcore-net alpine:3.21 wget -qO- -T 2 http://postgres:8000/health
+{"status":"ok"}
+
+$ docker run --rm --network devcore-net alpine:3.21 cat /etc/resolv.conf
+nameserver 127.0.0.11
+options ndots:0
+$ docker run --rm --network devcore-net alpine:3.21 nslookup db
+Server:		127.0.0.11
+Address:	127.0.0.11:53
+Non-authoritative answer:
+Non-authoritative answer:
+Name:	db
+Address: 172.19.0.2
