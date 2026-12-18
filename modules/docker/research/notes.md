@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/`, `recorded/crlf/`, `recorded/image-anatomy/`, `recorded/secrets/`, `recorded/multi-arch/`, `recorded/security/`, `recorded/base-images/`, `recorded/compose-startup/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/`, `recorded/crlf/`, `recorded/image-anatomy/`, `recorded/secrets/`, `recorded/multi-arch/`, `recorded/security/`, `recorded/base-images/`, `recorded/compose-startup/`, `recorded/production/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -397,3 +397,15 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
   service_started / service_healthy / service_completed_successfully; `restart: true` only for explicit Compose
   operations; healthcheck has the same defaults as HEALTHCHECK. Not stated in the pages read: whether an unhealthy
   container is restarted (the healthcheck glossary entry covers Engine behaviour from earlier sources).
+- `lab-dind29-production` (unit J1; images and container devcore-prod* removed after): before
+  (`Dockerfile.ordered`) `User=` empty, `Healthcheck=null`, `uid=0(root)`, 207MB; after (digest-pinned base,
+  `--no-cache-dir`, `USER 10001`, HEALTHCHECK) `uid=10001 gid=0(root)`, 202MB. Run with `--read-only --tmpfs /tmp
+  --cap-drop ALL --security-opt no-new-privileges --memory 256m --pids-limit 100 --restart on-failure:5 --log-opt
+  max-size=10m --log-opt max-file=3`: healthy; inspect shows each setting; `touch /app/x` → Read-only file system.
+  `buildx build --sbom=true --output type=local` wrote `sbom.spdx.json` with 107 package SPDXIDs including flask,
+  requests, openssl, libc6. Vulnerability scanning not recorded (needs an online database).
+- Docs (J1): SBOM via `--sbom=true`, Syft scanner plugin by default, SPDX JSON, final stage only by default;
+  `docker scout cves` lists CVEs, `--exit-code` returns 2; `--pids-limit` "Tune container pids limit"; `--read-only`
+  mounts the root filesystem read-only; json-file `max-size` defaults to -1 (unlimited), `max-file` needs `max-size`;
+  Dockerfile USER: without a primary group the root group is used (read via a summary; matches the recording);
+  Kubernetes securityContext fields read via a summary (only named, not quoted, in the unit).

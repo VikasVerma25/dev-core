@@ -1,0 +1,28 @@
+$ cat Dockerfile.ordered   # before
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD ["python", "app.py"]
+$ cat Dockerfile.prod      # after
+FROM python:3.12-slim@sha256:5b5fe805d367…
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app.py .
+USER 10001
+EXPOSE 8000
+HEALTHCHECK --interval=5s --timeout=3s CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+CMD ["python", "app.py"]
+$ docker image inspect devcore-prod:before -f 'User={{.Config.User}} Healthcheck={{json .Config.Healthcheck}}'
+User= Healthcheck=null
+$ docker run --rm devcore-prod:before id
+uid=0(root) gid=0(root) groups=0(root)
+$ docker image inspect devcore-prod:after -f 'User={{.Config.User}} Healthcheck={{json .Config.Healthcheck}}'
+User=10001 Healthcheck={"Test":["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"],"Interval":5000000000,"Timeout":3000000000}
+$ docker run --rm devcore-prod:after id
+uid=10001 gid=0(root) groups=0(root)
+$ docker image ls devcore-prod --format '{{.Tag}} {{.Size}}'
+after 202MB
+before 207MB

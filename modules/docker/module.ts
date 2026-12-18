@@ -357,7 +357,22 @@ const units: UnitMeta[] = [
     sources: ['compose-startup-order', 'compose-workload-spec', 'compose-services', 'dockerfile-reference', 'lab-dind29-compose-startup'],
     load: () => import('./units/StartupOrderUnit'),
   },
-  planned('production-hygiene', P.compose, 'Production readiness', 'Review an image before it goes to customers', ['base-image-choice']),
+  {
+    id: 'production-hygiene',
+    part: P.compose,
+    title: 'Production readiness',
+    situation: 'Review an image before it goes to customers',
+    prereqs: ['base-image-choice'],
+    status: 'draft',
+    ladder: {
+      L1: 'Answer review questions from the image: user, group, health check, base',
+      L2: 'Image, run-time and pipeline controls, each checked from inspect output; SBOM',
+      L3: 'Make it a CI gate: scanning, stored SBOMs, log rotation defaults, scheduled rebuilds',
+      L4: 'Hand-off to an orchestrator: what moves to the pod spec, what must be fixed in the image; interview',
+    },
+    sources: ['docker-best-practices', 'dockerfile-reference', 'docker-sbom-attestations', 'docker-scout-cves', 'docker-json-file', 'k8s-security-context', 'lab-dind29-production'],
+    load: () => import('./units/ProductionUnit'),
+  },
   planned('friday-deploy', P.capstone, 'The Friday deploy', 'Several things fail at once after a release', ['memory-limits', 'networking-basics', 'build-cache']),
 ]
 

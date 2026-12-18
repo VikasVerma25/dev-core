@@ -165,6 +165,15 @@ export const glossary = {
     unit: 'container-security',
     sources: ['docker-engine-run', 'man-capabilities'],
   },
+  sbom: {
+    term: 'SBOM',
+    short: 'Software Bill of Materials: a machine-readable list of every package inside an image, with versions.',
+    explain:
+      'BuildKit generates one with docker buildx build --sbom=true, as a JSON document in the SPDX format (by default using a Syft-based scanner). Scanners match it against vulnerability databases.',
+    why: 'When a new vulnerability is announced, you can search the SBOMs instead of inspecting every image.',
+    unit: 'production-hygiene',
+    sources: ['docker-sbom-attestations', 'lab-dind29-production'],
+  },
   entrypoint: {
     term: 'Entrypoint',
     short: 'The program a container runs as its main process (PID 1), set by ENTRYPOINT in the Dockerfile.',
