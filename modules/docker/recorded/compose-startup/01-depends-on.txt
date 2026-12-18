@@ -1,0 +1,16 @@
+$ cat compose.yaml
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_PASSWORD: example }
+    mem_limit: 256m
+  api:
+    image: alpine:3.21
+    command: ["sh", "-c", "if nc -z -w 2 db 5432; then echo api: connected to db; sleep 2; else echo api: cannot reach db:5432; exit 1; fi"]
+    depends_on: [db]
+$ docker compose up --abort-on-container-exit --exit-code-from api
+api: cannot reach db:5432
+(exit 1)
+$ docker compose ps -a --format '{{.Service}} {{.State}} {{.ExitCode}}'
+api exited 1
+db exited 137

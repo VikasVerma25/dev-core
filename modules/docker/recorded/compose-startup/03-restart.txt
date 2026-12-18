@@ -1,0 +1,18 @@
+$ cat compose.yaml
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_PASSWORD: example }
+    mem_limit: 256m
+  api:
+    image: alpine:3.21
+    command: ["sh", "-c", "if nc -z -w 2 db 5432; then echo api: connected to db; sleep 2; else echo api: cannot reach db:5432; exit 1; fi"]
+    depends_on: [db]
+    restart: on-failure
+$ docker compose up -d && sleep 15 && docker compose logs api
+api: cannot reach db:5432
+api: cannot reach db:5432
+api: cannot reach db:5432
+api: connected to db
+$ docker inspect -f '{{.RestartCount}}' <api container>
+3

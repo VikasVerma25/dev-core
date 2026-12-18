@@ -341,7 +341,22 @@ const units: UnitMeta[] = [
     sources: ['docker-best-practices', 'docker-base-images', 'distroless-readme', 'dockerhub-python', 'lab-dind29-base-images'],
     load: () => import('./units/BaseImageUnit'),
   },
-  planned('compose-startup-order', P.compose, 'Not ready yet', 'The API crashes because Postgres is not ready', ['service-discovery']),
+  {
+    id: 'compose-startup-order',
+    part: P.compose,
+    title: 'Not ready yet',
+    situation: 'The API crashes because Postgres is not ready',
+    prereqs: ['service-discovery'],
+    status: 'draft',
+    ladder: {
+      L1: 'depends_on orders starts; running is not ready',
+      L2: 'Health check + condition: service_healthy; service_completed_successfully',
+      L3: 'Readiness is lost after startup too: app-level retries; restart loops hide it',
+      L4: 'Health states and check tuning; choosing conditions; interview',
+    },
+    sources: ['compose-startup-order', 'compose-workload-spec', 'compose-services', 'dockerfile-reference', 'lab-dind29-compose-startup'],
+    load: () => import('./units/StartupOrderUnit'),
+  },
   planned('production-hygiene', P.compose, 'Production readiness', 'Review an image before it goes to customers', ['base-image-choice']),
   planned('friday-deploy', P.capstone, 'The Friday deploy', 'Several things fail at once after a release', ['memory-limits', 'networking-basics', 'build-cache']),
 ]
