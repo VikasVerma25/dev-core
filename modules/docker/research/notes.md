@@ -414,3 +414,6 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
   oom=false), `recorded/build-cache/02` vs `04` and `07`. The plan's "slow rollback because of image size" was
   dropped: the recorded naive/ordered/cleanup images are all 207MB, so the third failure is the broken build cache.
   The incident clock's minutes are illustrative and labelled simulated.
+- Field guide (D9): built from recorded error text rather than per-unit `errors:` metadata (which the units do not
+  have). Each entry's message and exit code are checked against its recording by `fieldguide.test.ts`; meanings repeat
+  what the linked unit teaches.
