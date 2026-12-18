@@ -1,0 +1,13 @@
+$ docker build -t tally:1 .   (once, in CI)
+$ docker image inspect -f '{{.Id}}' tally:1
+sha256:4662f64cbc87…
+# run 1
+$ docker run --rm tally:1 sh -c 'python --version; pip list 2>/dev/null | grep -iE "^(flask|requests) "'
+Python 3.12.16
+Flask              3.0.3
+requests           2.32.3
+# run 2
+$ docker run --rm tally:1 sh -c 'python --version; pip list 2>/dev/null | grep -iE "^(flask|requests) "'
+Python 3.12.16
+Flask              3.0.3
+requests           2.32.3

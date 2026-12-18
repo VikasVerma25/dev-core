@@ -976,5 +976,42 @@ export const DRILL: DrillItem[] = [
         "a": "It hides the image's directory at that path."
       }
     ]
+  },
+  {
+    "unit": "why-containers",
+    "rung": 1,
+    "kind": "check",
+    "q": "Why did Bob's install fail although nobody changed the code?",
+    "a": "His machine provides Python 3.7, and Flask 3.0.3 requires Python 3.8 or newer. pip says so: \"Requires-Python >=3.8\". The environment, not the code, differed.",
+    "followUps": []
+  },
+  {
+    "unit": "why-containers",
+    "rung": 3,
+    "kind": "check",
+    "q": "Tally's image works on every laptop but fails on a new ARM server with exec format error. Why didn't the image prevent this?",
+    "a": "An image contains binaries for one CPU architecture (unless it is multi-platform); the kernel and CPU come from the host. See the multi-arch unit: an arm64 image on amd64 failed with exactly that error.",
+    "followUps": []
+  },
+  {
+    "unit": "why-containers",
+    "rung": 4,
+    "kind": "check",
+    "q": "A customer wants to run untrusted code from many of their own customers on one host. Containers or VMs?",
+    "a": "VMs (or containers inside per-tenant VMs): mutually untrusted tenants need a stronger boundary than a shared kernel. A kernel bug crosses every container on that kernel; a VM boundary does not share it.",
+    "followUps": []
+  },
+  {
+    "unit": "why-containers",
+    "rung": 4,
+    "kind": "interview",
+    "q": "Why did containers win for shipping applications?",
+    "a": "They package the application with its userland (runtime, libraries) as an image that is built once and runs the same on laptops, CI and servers, and they start as ordinary processes on the host kernel, so they are fast and cheap. The OCI specifications made images and runtimes portable between tools.",
+    "followUps": [
+      {
+        "q": "What doesn't an image make reproducible?",
+        "a": "The kernel, the CPU architecture, run-time configuration and external services."
+      }
+    ]
   }
 ]

@@ -1,0 +1,11 @@
+$ time docker run --rm alpine:3.21 true   # run 1
+real	0m 0.82s
+$ time docker run --rm alpine:3.21 true   # run 2
+real	0m 0.88s
+$ time docker run --rm alpine:3.21 true   # run 3
+real	0m 0.36s
+$ docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' devcore-why-idle
+devcore-why-idle 340KiB / 32MiB
+$ docker top devcore-why-idle -o pid,comm
+PID                 COMMAND
+<host-pid>               sleep

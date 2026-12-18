@@ -15,10 +15,6 @@ const P = {
   capstone: 'Capstone',
 }
 
-const planned = (id: string, part: string, title: string, situation: string, prereqs: string[]): UnitMeta => ({
-  id, part, title, situation, prereqs, status: 'planned',
-})
-
 const units: UnitMeta[] = [
   {
     id: 'orientation',
@@ -36,7 +32,22 @@ const units: UnitMeta[] = [
     sources: ['docker-cli-run', 'oci-image-spec', 'man-namespaces', 'docker-hub-pull-limits', 'lab-dind29-orientation'],
     load: () => import('./units/OrientationUnit'),
   },
-  planned('why-containers', P.why, 'Works on my machine', "Tally runs on one laptop and fails on another", ['orientation']),
+  {
+    id: 'why-containers',
+    part: P.why,
+    title: 'Works on my machine',
+    situation: 'Tally runs on one laptop and fails on another',
+    prereqs: ['orientation'],
+    status: 'draft',
+    ladder: {
+      L1: 'Environment drift: the same requirements on two Pythons',
+      L2: 'Ship the environment as an image; every run gets the same runtime and packages',
+      L3: 'What an image pins and what it does not (kernel, architecture, run-time config)',
+      L4: 'Containers vs VMs: cost and boundary; history from chroot to OCI; interview',
+    },
+    sources: ['docker-what-is-container', 'man-chroot', 'freebsd-jails', 'lxc-intro', 'oci-about', 'pypi-flask-303', 'lab-dind29-why'],
+    load: () => import('./units/WhyContainersUnit'),
+  },
   {
     id: 'container-is-a-process',
     part: P.process,

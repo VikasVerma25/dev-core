@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/`, `recorded/crlf/`, `recorded/image-anatomy/`, `recorded/secrets/`, `recorded/multi-arch/`, `recorded/security/`, `recorded/base-images/`, `recorded/compose-startup/`, `recorded/production/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/`, `recorded/crlf/`, `recorded/image-anatomy/`, `recorded/secrets/`, `recorded/multi-arch/`, `recorded/security/`, `recorded/base-images/`, `recorded/compose-startup/`, `recorded/production/`, `recorded/why/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -417,3 +417,12 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
 - Field guide (D9): built from recorded error text rather than per-unit `errors:` metadata (which the units do not
   have). Each entry's message and exit code are checked against its recording by `fieldguide.test.ts`; meanings repeat
   what the linked unit teaches.
+- `lab-dind29-why` (unit A1; python:3.7-slim and devcore-why:1 removed after): two "laptops" simulated with
+  python:3.12-slim and python:3.7-slim. 3.12.16 installs `requirements.txt` (exit 0); 3.7.17 → `Requires-Python >=3.8`
+  list and `No matching distribution found for flask==3.0.3` (exit 1). The image built from Dockerfile.ordered gives
+  Python 3.12.16, Flask 3.0.3, requests 2.32.3 on both runs. `time docker run --rm alpine:3.21 true`: 0.82 s, 0.88 s,
+  0.36 s (sandbox, 2 CPUs); idle `sleep` container 340KiB. No VM was started: the VM comparison is from the docs.
+- Docs (A1): Docker "every container on a machine shares that machine's kernel", no OS to boot, kernel vs hardware
+  boundary; chroot(2) in SVr4/4.4BSD and "not intended to be used for any kind of security purpose"; jails extend chroot
+  (handbook read via a summary); LXC "a userspace interface for the Linux kernel containment features"; OCI launched
+  June 22nd 2015 by Docker, CoreOS and others; Flask 3.0.3 requires Python >=3.8.
