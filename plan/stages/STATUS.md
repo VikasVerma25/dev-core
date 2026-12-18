@@ -27,14 +27,18 @@ Last updated: 2026-12-18 · Stages: [`core-app.md`](core-app.md) · [`docker.md`
 | D0 Research | Done | `research/notes.md` and `sources.yaml`. Some items are still unconfirmed (listed in the notes). |
 | D1 Knowledge map | Mostly done | 24 units in `module.ts`, 27 glossary terms, host map. Per-unit ladder sheets exist only for written units. |
 | D2 Orientation (A0) | Draft built | Real recordings; L1 to L4 with checks; landscape; 4 "pick the tool" scenarios. |
-| D3 Build cache (C1) | Draft built | Lab model tested; real recording in the reveal. **Benchmark gate needs people** (see below). |
+| D3 Build cache (C1) | Draft, revised | Lab covers source, dependency, `.git/` and base-image changes and Dockerfile order; the model is tested against 6 real builds, and each modelled scenario shows its real build log. Simulation limits are listed in the lab. Waiting for the validation gate. |
 | D4 Process model | 1 of 3 | D1 `pid1-and-signals` built; its model is tested against 7 real recordings. B1 and B2 not started. |
 | D5 onward | Not started | |
 
 ### Recording environment
 A Docker 29.10.2 sandbox container on the shared capture host (cgroup v1, so cgroup v2 files cannot be recorded there). Capture scripts live next to their outputs in `modules/docker/recorded/*/capture.sh`.
 
-### Gates that need people
-1. **D3 benchmark learner test**: 5 developers (2 new to Docker, 2 mid-level, 1 senior). Each uses the placement probe and predicts before and after each rung, thinking aloud.
-2. **Expert technical review** of A0, C1 and D1, claim by claim against `notes.md`.
-3. **S0 walkthrough**: can 2 developers use the Bench, rail and lenses without help?
+### Validation gate (before any new Docker unit)
+Review feedback (2026-12-18): stabilise A0, C1 and D1 first. With no external learners available, the gate is the
+**self-assessment** in [`assessment/docker/`](../../assessment/docker/README.md) plus a technical review.
+1. Pre-assessment taken before the units, then post-assessment (transfer scenarios) at least a day after.
+2. Post-assessment passes the bar in `assessment/docker/README.md`; every weak concept in `self-review.md` is fixed
+   in the content or explained.
+3. Technical review of A0, C1 and D1, claim by claim against `notes.md`.
+4. Later, when people are available: the learner test and the S0 walkthrough from the original plan.

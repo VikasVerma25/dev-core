@@ -31,9 +31,9 @@ export const lifecycle: Scene = {
     { caption: 'docker build follows the recipe and produces an image: a read-only stack of layers with everything Tally needs to run.', on: ['dockerfile', 'build', 'image'] },
     { caption: 'docker run starts a container from the image. The container is your app running as an isolated process.', on: ['image', 'run1', 'c1'] },
     { caption: 'Run the image again and you get a second, independent container. Each has its own writable layer; files one writes are invisible to the other.', on: ['image', 'run2', 'c2'] },
-    { caption: 'Data that must outlive a container goes in a volume. A published port lets traffic from outside reach the app.', on: ['c1', 'mount', 'volume', 'publish', 'port'] },
+    { caption: 'Data that must outlive a container goes in a volume. A published port lets traffic from outside the host reach the app.', on: ['c1', 'mount', 'volume', 'publish', 'port'] },
     { caption: 'docker push uploads the image to a registry so other machines can get it.', on: ['image', 'push', 'registry'] },
-    { caption: 'Another machine pulls the same image and runs it. Same bytes, same behaviour: that is the point.', on: ['registry', 'pull', 'server'] },
+    { caption: 'Another machine pulls the same image and runs it. Same bytes, so the same user space everywhere: that is the point. The kernel, CPU and configuration still come from the machine it runs on.', on: ['registry', 'pull', 'server'] },
   ],
 }
 
@@ -63,7 +63,7 @@ export const pipeline: Scene = {
     { caption: 'A developer changes code and pushes it to Git. Nothing runs on their laptop in production.', on: ['dev', 'e1', 'git'] },
     { caption: 'CI builds the image. CI machines are often brand new for every job, so the build cache is empty unless you persist it.', on: ['git', 'e2', 'ci', 'x1', 'f-cache'] },
     { caption: 'CI pushes the image with a tag (readable name) and gets a digest (exact content ID). Tags can be moved later; digests cannot.', on: ['ci', 'e3', 'registry', 'x2', 'f-tag'] },
-    { caption: 'Servers or Kubernetes pull the image and run it. Pulls can fail: Docker Hub limits unauthenticated pulls (100 per 6 hours), and an image built for the wrong CPU architecture fails with "exec format error".', on: ['registry', 'e4', 'servers', 'e5', 'k8s', 'x3', 'f-pull'] },
+    { caption: 'Servers or Kubernetes pull the image and run it. Pulls can fail: Docker Hub limits unauthenticated pulls (100 per 6 hours as of 2026-12), and an image built for the wrong CPU architecture fails with "exec format error".', on: ['registry', 'e4', 'servers', 'e5', 'k8s', 'x3', 'f-pull'] },
   ],
 }
 
@@ -74,7 +74,7 @@ export const internals: Scene = {
     { id: 'ns', x: 40, y: 130, w: 230, h: 90, label: 'Namespaces', sub: 'own PIDs, network, files' },
     { id: 'cg', x: 290, y: 130, w: 210, h: 90, label: 'cgroups', sub: 'CPU & memory limits' },
     { id: 'fs', x: 520, y: 30, w: 230, h: 190, label: 'Filesystem', sub: 'image layers + writable layer', term: 'layer', kind: 'stack' },
-    { id: 'vm', x: 290, y: 30, w: 200, h: 70, label: 'No guest OS', sub: 'unlike a virtual machine' },
+    { id: 'vm', x: 290, y: 30, w: 200, h: 70, label: 'No guest kernel', sub: 'unlike a virtual machine' },
   ],
   edges: [
     { id: 'p-ns', d: 'M160 100 L160 130' },
@@ -85,8 +85,8 @@ export const internals: Scene = {
   frames: [
     { caption: 'Inside the "container" is your app: an ordinary process running on the host\'s kernel.', on: ['proc', 'kernel'] },
     { caption: 'Namespaces give that process its own view: it sees only its own processes (it is PID 1), its own network interfaces, its own files and hostname.', on: ['proc', 'p-ns', 'ns'] },
-    { caption: 'cgroups cap how much CPU and memory it may use. Exceed the memory limit and the kernel kills a process.', on: ['proc', 'p-cg', 'cg'] },
+    { caption: 'cgroups cap how much CPU and memory it may use. At the memory limit the kernel first tries to reclaim memory, then kills a process in the container.', on: ['proc', 'p-cg', 'cg'] },
     { caption: 'Its filesystem is the image\'s read-only layers stacked with a thin writable layer on top, merged into one view (overlayfs).', on: ['proc', 'p-fs', 'fs'] },
-    { caption: 'There is no second operating system. That is why containers start fast and are light, and also why they are a weaker boundary than a VM.', on: ['vm', 'kernel', 'down'] },
+    { caption: 'There is no second kernel: the image brings files, not a kernel. That is why containers start fast and are light, and also why they are a weaker boundary than a VM.', on: ['vm', 'kernel', 'down'] },
   ],
 }

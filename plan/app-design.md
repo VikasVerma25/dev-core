@@ -80,7 +80,7 @@ Formats are the reusable vocabulary of the content engine. A unit is MDX that co
 
 | Format | Purpose | Example |
 |---|---|---|
-| `Situation` | The hook: symptom, real output, stakes | `docker build` takes 4 min after a one-line change |
+| `Situation` | The hook: symptom, real output, stakes | `docker build` reinstalls every dependency after a one-line change |
 | `Predict` | Commit-before-reveal question (choice, ordering, numeric, free text with rubric) | "Which steps rebuild?" |
 | `Explorable` | Change inputs → model recomputes frames → view renders | Reorder Dockerfile, watch cache invalidate |
 | `Trace` | Step / scrub through an execution | `docker run` through dockerd → containerd → runc |
@@ -247,7 +247,7 @@ Expected future formats: `ChartExplorable` (curves/histograms with parameters), 
 id: docker.build-cache
 module: docker
 kind: mechanism            # mechanism | incident-lab | decision-lab | drill
-title: Why is my image 1.2 GB and every build 4 minutes?
+title: Why does every build reinstall everything?
 prereqs: [docker.container-is-a-process]
 links: [docker.multi-stage, kubernetes.image-pull]
 versions: { docker-engine: "<pinned>", buildkit: "<pinned>" }

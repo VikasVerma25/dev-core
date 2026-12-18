@@ -1,0 +1,84 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.naive
+#1 transferring dockerfile: 148B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 266B done
+#5 DONE 0.0s
+
+#6 [2/4] WORKDIR /app
+#6 CACHED
+
+#7 [3/4] COPY . .
+#7 DONE 0.0s
+
+#8 [4/4] RUN pip install -r requirements.txt
+#8 1.384 Collecting flask==3.0.3 (from -r requirements.txt (line 1))
+#8 1.448   Downloading flask-3.0.3-py3-none-any.whl.metadata (3.2 kB)
+#8 1.486 Collecting requests==2.32.3 (from -r requirements.txt (line 2))
+#8 1.499   Downloading requests-2.32.3-py3-none-any.whl.metadata (4.6 kB)
+#8 1.532 Collecting Werkzeug>=3.0.0 (from flask==3.0.3->-r requirements.txt (line 1))
+#8 1.545   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+#8 1.569 Collecting Jinja2>=3.1.2 (from flask==3.0.3->-r requirements.txt (line 1))
+#8 1.583   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#8 1.603 Collecting itsdangerous>=2.1.2 (from flask==3.0.3->-r requirements.txt (line 1))
+#8 1.617   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+#8 1.644 Collecting click>=8.1.3 (from flask==3.0.3->-r requirements.txt (line 1))
+#8 1.657   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#8 1.677 Collecting blinker>=1.6.2 (from flask==3.0.3->-r requirements.txt (line 1))
+#8 1.690   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+#8 1.832 Collecting charset-normalizer<4,>=2 (from requests==2.32.3->-r requirements.txt (line 2))
+#8 1.846   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+#8 1.883 Collecting idna<4,>=2.5 (from requests==2.32.3->-r requirements.txt (line 2))
+#8 1.896   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#8 1.945 Collecting urllib3<3,>=1.21.1 (from requests==2.32.3->-r requirements.txt (line 2))
+#8 1.959   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+#8 1.990 Collecting certifi>=2017.4.17 (from requests==2.32.3->-r requirements.txt (line 2))
+#8 2.005   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#8 2.064 Collecting MarkupSafe>=2.0 (from Jinja2>=3.1.2->flask==3.0.3->-r requirements.txt (line 1))
+#8 2.078   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#8 2.098 Downloading flask-3.0.3-py3-none-any.whl (101 kB)
+#8 2.124 Downloading requests-2.32.3-py3-none-any.whl (64 kB)
+#8 2.141 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+#8 2.157 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#8 2.174 Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+#8 2.194 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#8 2.210 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#8 2.226 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+#8 2.243 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#8 2.266 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+#8 2.289 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+#8 2.312 Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+#8 2.341 Installing collected packages: urllib3, MarkupSafe, itsdangerous, idna, click, charset-normalizer, certifi, blinker, Werkzeug, requests, Jinja2, flask
+#8 2.800 Successfully installed Jinja2-3.1.6 MarkupSafe-3.0.4 Werkzeug-3.1.9 blinker-1.9.0 certifi-2026.11.20 charset-normalizer-3.5.3 click-8.5.1 flask-3.0.3 idna-3.22 itsdangerous-2.2.0 requests-2.32.3 urllib3-2.8.1
+#8 2.800 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#8 2.908 
+#8 2.908 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+#8 2.908 [notice] To update, run: pip install --upgrade pip
+#8 DONE 3.0s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 0.7s done
+#9 exporting manifest sha256:3375ec574be602cfbdbd53a1b9eb3a5007a25d162410c6bd54d814f973a50d79 done
+#9 exporting config sha256:c7786a92f6bc7972e6723b5ae3e35590644d825e3f41935ad413c6247853c5cb done
+#9 exporting attestation manifest sha256:7aae7d3ace80c2134182b2fa254c41acd196bda8bbc91a204e2832a59406127c done
+#9 exporting manifest list sha256:a30d06fb40b5d6256b32fcbe35e22ba8a210290c5c2cbd3248cff9d42ffc6445 done
+#9 naming to docker.io/library/devcore-tally:naive done
+#9 unpacking to docker.io/library/devcore-tally:naive
+#9 unpacking to docker.io/library/devcore-tally:naive 0.2s done
+#9 DONE 0.9s
+WARNING: current commit information was not captured by the build: failed to read current commit information with git rev-parse --is-inside-work-tree

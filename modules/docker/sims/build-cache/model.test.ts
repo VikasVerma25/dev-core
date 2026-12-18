@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { build, type Instruction } from './model'
 
@@ -70,4 +71,41 @@ describe('build cache model', () => {
     const rs = build({ steps: [FROM, COPY_ALL, WORKDIR, PIP], files, ignored: [], cache: new Set(first.map((r) => r.key)) })
     expect(status(rs)).toEqual(['hit', 'text-changed', 'parent-changed', 'parent-changed'])
   })
+})
+
+// ---- Checked against real builds (recorded/build-cache, Docker 29.10.2 + BuildKit) ----
+
+const NAIVE = [FROM, WORKDIR, COPY_ALL, PIP, CMD]
+const ORDERED = [FROM, WORKDIR, COPY_REQ, PIP, COPY_ALL, CMD]
+
+// "#7 [3/4] COPY . ." + later "#7 CACHED" -> { 'COPY . .': true }. FROM is skipped: BuildKit never prints CACHED for it.
+function recordedCache(name: string) {
+  const log = readFileSync(new URL(`../../recorded/build-cache/${name}.log`, import.meta.url), 'utf8')
+  const steps = new Map<string, string>()
+  for (const m of log.matchAll(/^#(\d+) \[\d+\/\d+\] (.+)$/gm)) if (!m[2].startsWith('FROM')) steps.set(m[1], m[2].trim())
+  return Object.fromEntries([...steps].map(([n, text]) => [text, new RegExp(`^#${n} CACHED$`, 'm').test(log)]))
+}
+
+function modelCache(steps: Instruction[], change: string, ignored: string[] = []) {
+  const f0 = { ...files }
+  const first = build({ steps, files: f0, ignored, cache: new Set() })
+  const cache = new Set(first.map((r) => r.key))
+  const second = change === 'base'
+    ? build({ steps, files: f0, ignored, cache, base: 1 })
+    : build({ steps, files: { ...f0, [change]: 1 }, ignored, cache })
+  return Object.fromEntries(second.filter((r) => r.id !== 'from').map((r) => [steps.find((s) => s.id === r.id)!.text.replace(/^(\w+) /, '$1 '), r.cached]))
+}
+
+describe('build cache model matches recorded builds', () => {
+  const cases: [string, Instruction[], string, string[]?][] = [
+    ['02-naive-after-app-edit', NAIVE, 'app.py'],
+    ['04-ordered-after-app-edit', ORDERED, 'app.py'],
+    ['08-ordered-after-requirements-edit', ORDERED, 'requirements.txt'],
+    ['09b-naive-after-git-change', NAIVE, '.git/'],
+    ['10b-naive-dockerignore-after-git-change', NAIVE, '.git/', ['.git/']],
+    ['11b-base-after-upstream-update', ORDERED, 'base'],
+  ]
+  for (const [name, steps, change, ignored] of cases) {
+    it(name, () => expect(modelCache(steps, change, ignored)).toEqual(recordedCache(name)))
+  }
 })

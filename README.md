@@ -36,6 +36,7 @@ is on the right.
 ## Project layout
 
 ```
+assessment/docker/    self-assessment: pre/post tests, answer keys, self-review checklist
 plan/                 product and technical plans
   app-design.md       platform design and quality bar
   topics/             one plan per technology
@@ -60,8 +61,9 @@ modules/
 ## Status
 
 See [`plan/stages/STATUS.md`](plan/stages/STATUS.md). In short: the platform foundation is in place, and three Docker
-units are in draft (*What Docker is for*, *Build cache*, *The 10-second shutdown*). They are waiting for expert
-review and a learner test before more units are written.
+units are in draft (*What Docker is for*, *Build cache*, *The 10-second shutdown*). They are being validated with
+the self-assessment in [`assessment/docker/`](assessment/docker/README.md) and a technical review before more units are
+written.
 
 ## Contributing content
 

@@ -46,7 +46,7 @@ A. Why containers ──► B. Container = process ──► C. Images & builds 
 | A1 `why-containers` | "Works on my machine" — app fails on teammate's box / CI | Dependency & environment drift; history: chroot → jails → LXC → Docker → OCI; VM vs container cost model | Situation + Decision |
 | B1 `container-is-a-process` | `ps` on the host shows your "container" as an ordinary PID | Namespaces (pid, net, mnt, uts, ipc, user, cgroup), same kernel | Explorable: namespace lens |
 | B2 `docker-run-trace` | What *actually* happens between Enter and your app's first log line? | CLI → dockerd → containerd → shim → runc → namespaces/cgroups → pivot_root → exec | Trace |
-| C1 `build-cache` ★ **benchmark** | Image is 1.2 GB; one-line change rebuilds for 4 min | Layers, overlay2, cache keys, invalidation cascade, build context, multi-stage | Explorable + Trace + Recorded |
+| C1 `build-cache` ★ **benchmark** | A one-line change reinstalls every dependency | Layers, overlay2, cache keys, invalidation cascade, build context, multi-stage | Explorable + Trace + Recorded |
 | C2 `image-anatomy` | `latest` deployed something different than yesterday | OCI manifest/config/layers, content addressing, tags vs digests, multi-arch index | Explorable |
 | C3 `build-secrets-and-args` | API key found in a public image | ARG/ENV persistence in history/layers, `--mount=type=secret`, `--mount=type=cache` | Incident + CodeCompare |
 | C4 `multi-arch` | `exec format error` on deploy from an M-series Mac | Image platforms, emulation (QEMU), buildx multi-platform builds | Incident |

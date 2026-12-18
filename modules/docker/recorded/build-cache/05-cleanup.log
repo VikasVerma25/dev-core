@@ -1,0 +1,45 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.cleanup
+#1 transferring dockerfile: 204B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 174B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#5 DONE 0.0s
+
+#6 [3/6] COPY requirements.txt .
+#6 CACHED
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [4/6] RUN pip install -r requirements.txt
+#8 CACHED
+
+#9 [5/6] RUN rm -rf /root/.cache/pip
+#9 DONE 0.2s
+
+#10 [6/6] COPY . .
+#10 DONE 0.0s
+
+#11 exporting to image
+#11 exporting layers 0.0s done
+#11 exporting manifest sha256:cf1020ad6d2c0b0fe044d4ab47eb126181190312b35333908fbdd021b1b28ac6 done
+#11 exporting config sha256:bde1e3548b154ca188ea10d70b560fa33aac475e4781d7587610ebe075def794 done
+#11 exporting attestation manifest sha256:3e57a8b932d28fd2e3bf5a91ddd1f1e0a2aedace6806714449d7a6cca1ff7f5e done
+#11 exporting manifest list sha256:d130ab08b8b5a468b537cf6b932fb3264f9c51242e2576381255293705429871 done
+#11 naming to docker.io/library/devcore-tally:cleanup done
+#11 unpacking to docker.io/library/devcore-tally:cleanup 0.0s done
+#11 DONE 0.1s

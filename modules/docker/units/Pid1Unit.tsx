@@ -52,8 +52,8 @@ export default function Pid1Unit() {
           <p>
             Every Tally deploy replaces the worker containers one by one, and every replacement hangs for about ten seconds.
             Worse: CSV imports that were running are left half-written. Nobody changed the code. In the{' '}
-            <a href="#/docker/orientation">first unit</a> you saw the same thing: <code>docker stop</code> took ten seconds and
-            the container ended with exit code 137.
+            <a href="#/docker/orientation">first unit</a>, <code>docker stop</code> ended Tally with exit code 137. The
+            recordings in this unit time it: 10 seconds, every time.
           </p>
         </div>
 
@@ -144,7 +144,9 @@ export default function Pid1Unit() {
           <h2 id="p4"><span className="rung-tag">L4</span> Senior: why PID 1 is special</h2>
           <p>
             Switch to <b>Under the hood</b>. A container gets its own PID namespace, and your app becomes PID 1 in it. Linux
-            protects init processes: PID 1 receives only the signals it has installed a handler for. Everyday programs rely on
+            protects init processes: a signal reaches PID 1 only if PID 1 has installed a handler for it. That holds for
+            signals sent from outside the container too, such as <code>docker stop</code>'s SIGTERM; only SIGKILL and
+            SIGSTOP from outside always get through. Everyday programs rely on
             the <i>default</i> action of SIGTERM (terminate) and never install a handler, so as PID 1 they ignore it.
           </p>
           <p>
