@@ -101,7 +101,22 @@ const units: UnitMeta[] = [
     sources: ['oci-image-spec', 'oci-image-index', 'oci-image-manifest', 'docker-cli-pull', 'docker-cli-tag', 'docker-attestations', 'lab-dind29-image-anatomy'],
     load: () => import('./units/ImageAnatomyUnit'),
   },
-  planned('build-secrets', P.images, 'Secrets in images', 'A database password is found in a public image', ['build-cache']),
+  {
+    id: 'build-secrets',
+    part: P.images,
+    title: 'Secrets in images',
+    situation: 'A database password is found in a public image',
+    prereqs: ['build-cache'],
+    status: 'draft',
+    ladder: {
+      L1: 'Every build step ships; deleting a file does not remove it from the image',
+      L2: 'ARG shows in history, ENV in the config; BuildKit secret mounts',
+      L3: 'Rotate leaked secrets; build-time vs runtime secrets; --ssh; SecretsUsedInArgOrEnv',
+      L4: 'History, config and layers; whiteouts; secret mounts outside layers and cache; interview',
+    },
+    sources: ['docker-build-secrets', 'dockerfile-reference', 'docker-check-secrets-arg-env', 'docker-overlay2', 'lab-dind29-secrets'],
+    load: () => import('./units/BuildSecretsUnit'),
+  },
   planned('multi-arch', P.images, 'exec format error', 'Built on an ARM laptop, the deploy fails', ['image-anatomy']),
   {
     id: 'pid1-and-signals',
