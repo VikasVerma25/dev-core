@@ -156,6 +156,16 @@ export const glossary = {
     unit: 'data-persistence',
     sources: ['docker-storage-overview'],
   },
+  entrypoint: {
+    term: 'Entrypoint',
+    short: 'The program a container runs as its main process (PID 1), set by ENTRYPOINT in the Dockerfile.',
+    explain:
+      'ENTRYPOINT names the executable; CMD supplies default arguments (or the whole command if there is no ENTRYPOINT). Often it is a small shell script that prepares the environment and then execs the app.',
+    why: 'It defines what "running the image" means, so everyone starts the app the same way.',
+    notToConfuse: 'CMD is easy to override with arguments to docker run; ENTRYPOINT needs --entrypoint.',
+    unit: 'crlf-entrypoint',
+    sources: ['dockerfile-reference'],
+  },
   network: {
     term: 'Network',
     short: 'A virtual network that containers attach to so they can talk to each other.',

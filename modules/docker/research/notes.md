@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/`, `recorded/crlf/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -334,3 +334,10 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
 - Docs (F2): userns-remap maps container uid 0 to a subordinate host uid (/etc/subuid); "if volumes are mounted from the
   host, file ownership must be pre-arranged"; rootless runs "the Docker daemon and containers inside a user namespace";
   bind mounts `:z` shared / `:Z` private SELinux labels. Not stated: userns-remap is on by default (it is configured).
+- `lab-dind29-crlf` (unit F3): CRLF `#!/bin/sh\r` → `exec /entrypoint.sh: no such file or directory`, **exit 255**
+  on Docker 29.10.2 (the earlier `lab-host-exitcodes` run with runc 1.1.1 gave exit 1: the code is not stable). `ls -l`
+  shows the file `-rwxr-xr-x`. `od -c` first line ends `\r \n`. LF + `#!/bin/bash` on alpine → identical message,
+  exit 255. `sh /entrypoint.sh` → runs, output `starting tally\r`. After `sed -i 's/\r$//'` → starts, exit 0.
+- Docs (F3, git-gitattributes): `eol=lf` uses "the same line endings in the working directory as in the index";
+  `text=auto` lets Git decide; "If the text attribute is unspecified, Git uses the core.autocrlf configuration
+  variable". That autocrlf=true is common on Windows is not sourced (softened to "a common setting").

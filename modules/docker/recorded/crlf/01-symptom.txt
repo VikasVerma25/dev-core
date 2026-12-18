@@ -1,0 +1,6 @@
+# entrypoint.sh was saved with Windows line endings (CRLF)
+$ docker run --rm devcore-crlf
+exec /entrypoint.sh: no such file or directory
+(exit 255)
+$ docker run --rm --entrypoint ls devcore-crlf -l /entrypoint.sh
+-rwxr-xr-x /entrypoint.sh

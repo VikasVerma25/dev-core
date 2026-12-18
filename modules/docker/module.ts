@@ -216,7 +216,22 @@ const units: UnitMeta[] = [
     sources: ['docker-bind-mounts', 'docker-volumes', 'dockerfile-reference', 'docker-userns-remap', 'docker-rootless', 'lab-dind29-permissions'],
     load: () => import('./units/PermissionsUnit'),
   },
-  planned('crlf-entrypoint', P.storage, 'The file that does not exist', 'entrypoint.sh: no such file or directory', ['data-persistence']),
+  {
+    id: 'crlf-entrypoint',
+    part: P.storage,
+    title: 'The file that does not exist',
+    situation: 'entrypoint.sh: no such file or directory',
+    prereqs: ['data-persistence'],
+    status: 'draft',
+    ladder: {
+      L1: 'Line endings (LF vs CRLF); the shebang names the interpreter',
+      L2: 'Missing interpreter gives the same message; converting; sh wrapper hides \\r',
+      L3: 'core.autocrlf and .gitattributes eol=lf; CI checks',
+      L4: 'execve ENOENT for interpreters and dynamic loaders; unstable exit codes; interview',
+    },
+    sources: ['dockerfile-reference', 'man-execve', 'git-gitattributes', 'lab-dind29-crlf', 'lab-host-exitcodes'],
+    load: () => import('./units/CrlfUnit'),
+  },
   {
     id: 'memory-limits',
     part: P.resources,

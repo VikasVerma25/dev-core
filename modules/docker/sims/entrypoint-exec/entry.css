@@ -1,0 +1,3 @@
+.entry-file, .entry-out { margin: 0.3rem 0 0.6rem; padding: 0.6rem 0.8rem; border-radius: 8px; background: var(--surface-2); font-size: 0.85rem; white-space: pre-wrap; }
+.entry-eol { color: var(--ink-2); margin-left: 0.15rem; }
+.entry-eol[data-bad] { color: var(--fail); font-weight: 700; }
