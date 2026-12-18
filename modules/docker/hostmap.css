@@ -1,16 +1,36 @@
-.hostmap { margin: 1.5rem 0; padding: 1rem; background: var(--canvas); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.mechanism { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.hostmap { margin: 0; padding: 12px; background-color: var(--s1); background-image: radial-gradient(var(--ln2) 1px, transparent 1px); background-size: 20px 20px; border: 1px solid var(--ln); border-radius: var(--r-canvas); }
 .hostmap svg { width: 100%; height: auto; display: block; }
-.hm-host { fill: var(--surface-2); stroke: var(--line); stroke-width: 2; }
-.hm-caption { fill: var(--ink-2); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
-.hm-flow { stroke: var(--ink-2); stroke-width: 2; stroke-dasharray: 6 5; }
-.hm-spot rect { fill: var(--surface-1); stroke: var(--line); stroke-width: 1.5; transition: fill var(--t-fast) var(--ease), stroke var(--t-fast) var(--ease); }
-.hm-spot[data-status='draft'] rect { stroke: var(--primary); stroke-width: 2.5; }
-.hm-spot[data-status='planned'] rect { stroke-dasharray: 5 4; }
-.hm-spot:hover rect, .hm-spot:focus-visible rect { fill: var(--surface-2); stroke: var(--primary); }
+.hm-host { fill: var(--bg); stroke: var(--ln2); stroke-width: 1.5; }
+.hm-caption { fill: var(--ink3); font: 400 11px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.hm-kernel { stroke: var(--ln2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.hm-flow { stroke: var(--ink3); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.hm-spot rect { fill: var(--s1); stroke: var(--ln2); stroke-width: 1; transition: fill var(--t-press) var(--ease), stroke var(--t-press) var(--ease); }
+.hm-spot[data-status='planned'] rect { stroke-dasharray: 4 3; }
+.hm-spot:hover rect, .hm-spot:focus-visible rect, .hm-spot[data-sel] rect { fill: var(--acc-bg); stroke: var(--acc); stroke-width: 1.5; }
 .hm-spot:focus-visible { outline: none; }
-.hm-spot:focus-visible rect { stroke-width: 4; }
-.hm-label { fill: var(--ink); font-size: 15px; font-weight: 600; }
-.hm-sub { fill: var(--ink-2); font-size: 12px; }
-.hostmap figcaption { display: flex; gap: 1rem; align-items: center; font-size: 0.85rem; color: var(--ink-2); margin-top: 0.5rem; flex-wrap: wrap; }
-.hm-key::before { content: ''; display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 0.35rem; vertical-align: middle; border: 2px solid var(--primary); }
-.hm-key.planned::before { border: 2px dashed var(--line); }
+.hm-spot:focus-visible rect { stroke-width: 3; }
+.hm-label { fill: var(--ink); font: 600 14px var(--font-ui); }
+.hm-sub { fill: var(--ink2); font: 400 11.5px var(--font-ui); }
+.hostmap figcaption { display: flex; gap: 1rem; align-items: center; font-size: 13px; color: var(--ink2); margin-top: 8px; flex-wrap: wrap; }
+.hm-key::before { content: ''; display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 0.35rem; vertical-align: middle; border: 1.5px solid var(--ln2); }
+.hm-key.draft::before { border-color: var(--acc); background: var(--acc-bg); }
+.hm-key.planned::before { border-style: dashed; }
+
+.hm-inspector { background: var(--s1); border: 1px solid var(--ln); border-radius: var(--r-canvas); overflow: hidden; }
+.hm-insp-head { padding: 18px 20px 16px; border-bottom: 1px solid var(--ln); }
+.hm-insp-head .mono-line { color: var(--acc); }
+.hm-insp-title { font-size: 32px; line-height: 1.05; margin: 8px 0 6px; }
+.hm-insp-sub { margin: 0; font-size: 13px; color: var(--ink2); }
+.hm-insp-body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 10px; }
+.hm-insp-unit { font-weight: 600; font-size: 14px; color: var(--ink); text-decoration: none; }
+.hm-insp-unit:hover { text-decoration: underline; }
+.hm-ladder { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hm-ladder li { display: grid; grid-template-columns: 32px 1fr; gap: 6px; font-size: 12.5px; line-height: 1.4; color: var(--ink2); }
+.hm-ladder code { font: 400 11px/1.6 var(--font-mono); color: var(--ink3); }
+.hm-ladder [data-state='proved'] code { color: var(--hit); }
+.hm-ladder [data-state='next'] code { color: var(--acc); }
+.hm-insp-other { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--ink); text-decoration: none; padding-top: 10px; border-top: 1px solid var(--ln); }
+.hm-insp-other small { font: 400 11px var(--font-mono); color: var(--ink3); text-align: right; }
+
+@media (max-width: 1100px) { .mechanism { grid-template-columns: minmax(0, 1fr); } }

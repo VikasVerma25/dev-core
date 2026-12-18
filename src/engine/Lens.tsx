@@ -21,6 +21,7 @@ export function LensSwitch({ value, onChange }: { value: LensId; onChange: (l: L
           onClick={() => onChange(l.id)}
         >
           {l.label}
+          <kbd aria-hidden="true">{i + 1}</kbd>
         </button>
       ))}
     </div>

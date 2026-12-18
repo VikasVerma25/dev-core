@@ -7,12 +7,12 @@ Last updated: 2026-12-18 · Stages: [`core-app.md`](core-app.md) · [`docker.md`
 | Stage | State | Notes |
 |---|---|---|
 | S0 Foundations | Done, except the walkthrough | Vite + React + TS, Vitest, oxlint. The 2-developer walkthrough is still to do (needs people). |
-| S1 Design language | First cut | Tokens (light/dark, reduced motion), clay controls, flat canvases. Living style guide at `#/lab/design`. Contrast audit not yet run. |
+| S1 Design language | Second cut | "Instrument" redesign (`plan/redesign/REDESIGN.md`): graphite/paper tokens with a persisted theme toggle, per-module accent and canvas mode, clay only on controls, Instrument Serif / Geist / Geist Mono, flat workspace (rail, story, instrument). Living style guide at `#/lab/design`. Contrast spot-check of `--ink3` and chip colours passed (≥ 4.5:1); a full audit is not yet run. |
 | S2 Shell & content | Done | Hash routes, module registry (`src/modules.ts`), module home, glossary page, "planned" pages. Content checks in `modules/content.test.ts`. |
 | S3 Engine core | Mostly done | Player, Lens, RungRail, Predict, Check, Term, CommandAnatomy, Recorded. Still to build: Break menu as a shared component, DeepDive, CodeCompare, scroll-synced narrative. |
 | S4 Reasoning blocks | Not started | IncidentBoard, DecisionLab, Landscape (a static table is used for now), InterviewDrill (`<details>` for now). |
 | S5 Progress | Partial | Proved rungs saved in localStorage and shown on the module page. Misconception memory not started. |
-| S6 System map | First cut | Docker host map on the module home links to units. Home "continue / revisit" not started. |
+| S6 System map | Second cut | Home landscape of live and planned topics with prerequisite edges, resume panel (last visited unit), ledger; Docker host map with an inspector on the module overview, and the route as stations; ⌘K / Ctrl+K search over units, terms and pages. |
 | S7 Field guide | Not started | |
 | S8 Quality infra | Partial | Model tests checked against recordings, content lint. No CI, axe or perf budget yet. |
 

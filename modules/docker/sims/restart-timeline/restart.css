@@ -1,8 +1,8 @@
 .rs-controls { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.rs-controls legend { font-size: 0.78rem; color: var(--ink-2); padding: 0; margin-bottom: 0.2rem; }
-.rs-track { position: relative; height: 28px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
-.rs-run { position: absolute; top: 4px; bottom: 4px; border-radius: 3px; background: var(--primary); }
+.rs-controls legend { font-size: 0.78rem; color: var(--ink2); padding: 0; margin-bottom: 0.2rem; }
+.rs-track { position: relative; height: 28px; border-radius: 6px; background: var(--s2); border: 1px solid var(--ln); overflow: hidden; }
+.rs-run { position: absolute; top: 4px; bottom: 4px; border-radius: 3px; background: var(--acc); }
 .rs-stop { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--fail); }
-.rs-axis { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--ink-2); margin: 0.2rem 0 0.6rem; }
+.rs-axis { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--ink2); margin: 0.2rem 0 0.6rem; }
 .rs-result { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-size: 0.86rem; margin-bottom: 0.5rem; }
 .rs-delays { margin: 0; padding-left: 1.2rem; font-size: 0.8rem; columns: 2; }

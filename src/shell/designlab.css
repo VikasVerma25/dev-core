@@ -1,0 +1,27 @@
+.designlab h2 { margin: 2.5rem 0 0.75rem; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.dl-scale { border-top: 1px solid var(--ln); }
+.dl-scale > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--ln); }
+.dl-scale code { font: 400 11px var(--font-mono); color: var(--ink3); }
+.dl-t-display { font: 400 clamp(48px, 7vw, 96px)/0.92 var(--font-display); letter-spacing: -0.02em; }
+.dl-t-unit { font: 400 44px/1 var(--font-display); }
+.dl-t-title { font-size: 28px; font-weight: 600; }
+.dl-t-section { font-size: 20px; font-weight: 600; }
+.dl-t-read { font-size: 16px; line-height: 1.65; }
+.dl-t-ui { font-size: 14px; font-weight: 500; }
+.dl-t-mono { font: 400 11px var(--font-mono); color: var(--acc); }
+.dl-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 16px; }
+.dl-tokens { background: var(--bg); color: var(--ink); border: 1px solid var(--ln); border-radius: var(--r-canvas); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.dl-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.dl-swatches div { width: 64px; font: 400 10.5px var(--font-mono); color: var(--ink2); }
+.dl-swatches span { display: block; height: 36px; margin-bottom: 4px; border-radius: 6px; border: 1px solid var(--ln2); }
+.dl-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.dl-chip { font: 500 11px/1 var(--font-mono); letter-spacing: 0.04em; padding: 5px 8px; border-radius: var(--r-chip); }
+.dl-chip.hit { background: var(--hit-bg); color: var(--hit); }
+.dl-chip.miss { border: 1px solid var(--miss); background: var(--miss-bg); color: var(--miss); }
+.dl-chip.fail { background: var(--fail-bg); color: var(--fail); }
+.dl-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 16px; }
+.dl-modes figure { margin: 0; border: 1px solid var(--ln); border-radius: var(--r-canvas); overflow: hidden; background: var(--s1); }
+.dl-modes .lab-body { height: 110px; padding: 0; }
+.dl-modes figcaption { padding: 10px 12px; font-size: 12px; color: var(--ink2); border-top: 1px solid var(--ln); }
+.dl-motion { color: var(--ink2); line-height: 1.8; }
+.dl-rail { display: grid; grid-template-columns: 12rem 1fr; gap: 2rem; align-items: start; }

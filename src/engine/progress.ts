@@ -3,7 +3,7 @@ import type { Rung } from './RungRail'
 
 // Progress = rungs a learner has proved, per unit. Local only (no accounts in v1).
 const KEY = 'devcore.progress.v1'
-type Store = Record<string, Rung[]> // "module/unit" -> proved rungs
+export type Store = Record<string, Rung[]> // "module/unit" -> proved rungs
 
 const listeners = new Set<() => void>()
 let cache: Store = read()

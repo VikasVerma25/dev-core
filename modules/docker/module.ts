@@ -1,4 +1,5 @@
 import type { ModuleMeta, UnitMeta } from '../../src/shell/types'
+import { GUIDE } from './fieldguide'
 import { glossary } from './glossary'
 import { HostMap } from './HostMap'
 
@@ -194,6 +195,7 @@ const units: UnitMeta[] = [
   },
   {
     id: 'networking-basics',
+    canvas: 'trace',
     part: P.net,
     title: "Can't reach my app",
     situation: 'The API runs but curl from the host fails',
@@ -210,6 +212,7 @@ const units: UnitMeta[] = [
   },
   {
     id: 'service-discovery',
+    canvas: 'trace',
     part: P.net,
     title: 'Finding other containers',
     situation: 'The API cannot reach postgres by name',
@@ -226,6 +229,7 @@ const units: UnitMeta[] = [
   },
   {
     id: 'published-ports-firewall',
+    canvas: 'trace',
     part: P.net,
     title: 'Exposed by accident',
     situation: 'The database is reachable from the internet',
@@ -410,9 +414,14 @@ export const docker: ModuleMeta = {
   parts: Object.values(P),
   units,
   glossary,
+  theme: {
+    accent: { dark: '#4CB8EA', darkBg: '#0E2A3A', light: '#0A6FA8', lightBg: '#E1F0F8' },
+    motif: 'The Lab',
+    canvas: 'lab',
+  },
   Map: HostMap,
   pages: [
     { id: 'drill', title: 'Interview drill', load: () => import('./DrillPage') },
-    { id: 'field-guide', title: 'Field guide', load: () => import('./FieldGuidePage') },
+    { id: 'field-guide', title: 'Field guide', count: GUIDE.length, load: () => import('./FieldGuidePage') },
   ],
 }

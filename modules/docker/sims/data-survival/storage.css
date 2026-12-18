@@ -1,8 +1,8 @@
 .st-grid { border-collapse: collapse; width: 100%; font-size: 0.8rem; }
-.st-grid th, .st-grid td { padding: 0.25rem; text-align: left; border-bottom: 1px solid var(--line); }
-.st-grid thead th { color: var(--ink-2); font-weight: 500; }
+.st-grid th, .st-grid td { padding: 0.25rem; text-align: left; border-bottom: 1px solid var(--ln); }
+.st-grid thead th { color: var(--ink2); font-weight: 500; }
 .st-cell { width: 100%; padding: 0.3rem 0.4rem; border-radius: 6px; border: 1px solid var(--fail); background: var(--fail-bg); color: var(--fail); cursor: pointer; font: inherit; }
-.st-cell[data-kept] { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
-.st-cell[aria-pressed='true'] { outline: 2px solid var(--primary); outline-offset: 1px; }
-.st-why { margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; border-radius: var(--r-md); background: var(--fail-bg); color: var(--fail); font-size: 0.86rem; }
-.st-why[data-kept] { background: var(--ok-bg); color: var(--ok); }
+.st-cell[data-kept] { border-color: var(--hit); background: var(--hit-bg); color: var(--hit); }
+.st-cell[aria-pressed='true'] { outline: 2px solid var(--acc); outline-offset: 1px; }
+.st-why { margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; border-radius: var(--r-canvas); background: var(--fail-bg); color: var(--fail); font-size: 0.86rem; }
+.st-why[data-kept] { background: var(--hit-bg); color: var(--hit); }

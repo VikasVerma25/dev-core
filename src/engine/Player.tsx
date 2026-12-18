@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react'
 import './engine.css'
 
+const Icon = ({ d }: { d: string }) => (
+  <svg className="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+)
+const ICON = {
+  reset: 'M3 8a5 5 0 1 0 1.8-3.8M3 2.5v3h3',
+  prev: 'M10.5 3.5L5.5 8l5 4.5',
+  play: 'M5 3l8 5-8 5z',
+  pause: 'M5.5 3v10M10.5 3v10',
+  next: 'M5.5 3.5L10.5 8l-5 4.5',
+}
+
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Shared frame controls for every instrument: step, play, scrub, reset. Same keys everywhere (←/→, space, Home).
@@ -35,12 +46,12 @@ export function Player({
 
   return (
     <div className="player" role="group" aria-label={`${label} controls`} onKeyDown={onKey}>
-      <button type="button" className="clay-btn tiny" onClick={() => onIndex(0)} aria-label="Reset" disabled={index === 0}>⟲</button>
-      <button type="button" className="clay-btn tiny" onClick={() => onIndex(index - 1)} aria-label="Previous step" disabled={index === 0}>◀</button>
+      <button type="button" className="clay-btn tiny" onClick={() => onIndex(0)} aria-label="Reset" disabled={index === 0}><Icon d={ICON.reset} /></button>
+      <button type="button" className="clay-btn tiny" onClick={() => onIndex(index - 1)} aria-label="Previous step" disabled={index === 0}><Icon d={ICON.prev} /></button>
       <button type="button" className="clay-btn tiny" onClick={() => (index >= last ? (onIndex(0), setPlaying(true)) : setPlaying(!active))} aria-label={active ? 'Pause' : 'Play'}>
-        {active ? '❚❚' : '▶'}
+        <Icon d={active ? ICON.pause : ICON.play} />
       </button>
-      <button type="button" className="clay-btn tiny" onClick={() => onIndex(index + 1)} aria-label="Next step" disabled={index >= last}>▶|</button>
+      <button type="button" className="clay-btn tiny" onClick={() => onIndex(index + 1)} aria-label="Next step" disabled={index >= last}><Icon d={ICON.next} /></button>
       <input
         type="range" min={0} max={last} value={index} onChange={(e) => onIndex(Number(e.target.value))}
         aria-label={`${label} step`} aria-valuetext={`Step ${index + 1} of ${count}`}

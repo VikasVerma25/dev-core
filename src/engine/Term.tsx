@@ -12,9 +12,14 @@ export function Term({ entry, href, children }: { entry: GlossaryEntry; href: st
         {children ?? entry.term}
       </button>
       <span id={id} role="note" className="term-def" hidden={!open}>
-        <b>{entry.term}:</b> {entry.short} {entry.explain}
+        <span className="term-head">
+          <b>{entry.term}</b>
+          <span className="term-label">glossary</span>
+          <a className="term-more" href={href} aria-label={`Open glossary entry: ${entry.term}`}>Open entry</a>
+        </span>
+        <span className="term-short">{entry.short}</span>
+        <span className="term-expl">{entry.explain}</span>
         {entry.notToConfuse && <em className="term-nc"> Don't confuse: {entry.notToConfuse}</em>}
-        <a className="term-more" href={href}>Glossary</a>
       </span>
     </span>
   )

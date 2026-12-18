@@ -1,13 +1,13 @@
 .ns-controls { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.ns-controls legend { font-size: 0.78rem; color: var(--ink-2); padding: 0; margin-bottom: 0.2rem; }
-.ns-controls small { color: var(--ink-2); font-weight: 400; }
+.ns-controls legend { font-size: 0.78rem; color: var(--ink2); padding: 0; margin-bottom: 0.2rem; }
+.ns-controls small { color: var(--ink2); font-weight: 400; }
 .ns-view dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1rem; margin: 0; font-size: 0.86rem; }
 .ns-view dt { font-weight: 600; }
-.ns-view dd { margin: 0; padding-left: 0.6rem; border-left: 4px solid var(--line); }
+.ns-view dd { margin: 0; padding-left: 0.6rem; border-left: 4px solid var(--ln); }
 .ns-view dd[data-host], .ns-legend span { border-left-color: var(--fail); }
-.ns-view dd small { display: block; color: var(--ink-2); }
+.ns-view dd small { display: block; color: var(--ink2); }
 .ns-procs { list-style: none; margin: 0 0 0.3rem; padding: 0; font-size: 0.8rem; }
-.ns-legend { font-size: 0.75rem; color: var(--ink-2); margin: 0.6rem 0 0; }
+.ns-legend { font-size: 0.75rem; color: var(--ink2); margin: 0.6rem 0 0; }
 .ns-legend span { display: inline-block; width: 0.9rem; height: 0.9rem; border-left: 4px solid; vertical-align: middle; }
 .ns-table { border-collapse: collapse; font-size: 0.82rem; margin: 0.4rem 0 0.6rem; }
 .ns-table th, .ns-table td { text-align: left; padding: 0.2rem 0.8rem 0.2rem 0; }
