@@ -12,6 +12,13 @@ export interface GlossaryEntry {
 
 export type Ladder = Record<'L1' | 'L2' | 'L3' | 'L4', string>
 
+export type CanvasMode = 'lab' | 'trace' | 'notebook' | 'terminal' | 'map'
+export interface ModuleTheme {
+  accent: { dark: string; darkBg: string; light: string; lightBg: string } // the --acc / --acc-bg pair per theme
+  motif: string // "The Lab"
+  canvas: CanvasMode // default canvas for this module's instruments
+}
+
 export interface UnitMeta {
   id: string
   title: string
@@ -21,6 +28,7 @@ export interface UnitMeta {
   status: 'planned' | 'draft' | 'reviewed'
   ladder?: Ladder // required once status is not 'planned'
   sources?: string[]
+  canvas?: CanvasMode // overrides the module default; metadata only
   load?: () => Promise<{ default: ComponentType }>
 }
 
@@ -33,5 +41,16 @@ export interface ModuleMeta {
   units: UnitMeta[]
   glossary: Record<string, GlossaryEntry>
   Map?: ComponentType<{ units: UnitMeta[] }>
-  pages?: { id: string; title: string; load: () => Promise<{ default: ComponentType }> }[] // module-level pages (drill, field guide)
+  theme?: ModuleTheme
+  pages?: { id: string; title: string; count?: number; load: () => Promise<{ default: ComponentType }> }[] // module-level pages (drill, field guide)
+}
+
+export interface PlannedTopic {
+  id: string
+  title: string
+  track: string
+  motif: string
+  accent: string // dark-theme accent
+  needs: string[] // ids of topics this one builds on (live or planned)
+  links?: string[] // softer "links to" relation (drawn like a dependency)
 }

@@ -1,7 +1,10 @@
 import { createElement, lazy, Suspense, useEffect, useState } from 'react'
 import { useProgress } from '../engine/progress'
+import { UnitContext } from '../engine/UnitContext'
+import { recordVisit } from '../engine/visits'
 import { MODULES } from '../modules'
 import { useTheme } from './theme'
+import type { CSSProperties } from 'react'
 import type { ModuleMeta, UnitMeta } from './types'
 import './shell.css'
 
@@ -25,9 +28,22 @@ export function Shell() {
   const mod = MODULES.find((m) => m.id === a)
   const unit = mod?.units.find((u) => u.id === b)
 
+  const [theme] = useTheme()
+  const unitReady = !!(mod && unit && UNIT_PAGES.has(`${mod.id}/${unit.id}`))
+
   useEffect(() => {
     if (!c) scrollTo(0, 0)
   }, [a, b, c])
+
+  useEffect(() => {
+    if (mod && unit && unitReady) recordVisit(mod.id, unit.id)
+  }, [mod, unit, unitReady])
+
+  // A module brings only an accent, a motif and a default canvas; everything else is the shared chassis.
+  const t = mod?.theme
+  const accent = t && (theme === 'dark'
+    ? { '--acc': t.accent.dark, '--acc-bg': t.accent.darkBg, '--on-acc': '#03131D' }
+    : { '--acc': t.accent.light, '--acc-bg': t.accent.lightBg, '--on-acc': '#FFFFFF' })
 
   let page
   if (!a) page = <Home />
@@ -35,12 +51,12 @@ export function Shell() {
   else if (mod && !b) page = <ModuleHome mod={mod} />
   else if (mod && b === 'glossary') page = <Glossary mod={mod} focus={c} />
   else if (mod && MODULE_PAGES.has(`${mod.id}/${b}`)) page = createElement(MODULE_PAGES.get(`${mod.id}/${b}`)!, { key: b })
-  else if (mod && unit && UNIT_PAGES.has(`${mod.id}/${unit.id}`)) page = createElement(UNIT_PAGES.get(`${mod.id}/${unit.id}`)!, { key: unit.id })
+  else if (mod && unit && unitReady) page = <UnitContext value={{ mod, unit }}>{createElement(UNIT_PAGES.get(`${mod.id}/${unit.id}`)!, { key: unit.id })}</UnitContext>
   else if (mod && unit) page = <Planned mod={mod} unit={unit} />
   else page = <NotFound />
 
   return (
-    <>
+    <div className="app" data-module={mod?.id} data-canvas={unit?.canvas ?? t?.canvas} style={accent as CSSProperties | undefined}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>
         Skip to content
       </a>
@@ -58,7 +74,7 @@ export function Shell() {
       <main id="main" tabIndex={-1}>
         <Suspense fallback={<p className="loading">Loading…</p>}>{page}</Suspense>
       </main>
-    </>
+    </div>
   )
 }
 
