@@ -1,6 +1,9 @@
 # Sources actually opened during D0 research. accessed: 2026-12-18 for all.
-# Lab runs ("lab-host-*") are recorded on the shared capture host: Docker 19.03.11 (API 1.40),
-# runc 1.1.1, containerd 1.6.4, kernel 5.15.0-139, cgroup v1, overlay2, json-file, 8 CPUs.
+# Two lab environments on the shared capture host (see research/notes.md):
+# - "lab-host-*": the host's own engine, Docker 19.03.11 (API 1.40), runc 1.1.1, containerd 1.6.4,
+#   kernel 5.15.0-139, cgroup v1, overlay2, json-file, 8 CPUs. Research only.
+# - "lab-dind29-*": sandbox container running Docker 29.10.2 (buildx 0.39.1, BuildKit), cgroup v1.
+#   All learner-facing recordings in modules/docker/recorded/ come from here.
 
 - {id: docker-build-cache-invalidation, title: "Build cache invalidation", url: "https://docs.docker.com/build/cache/invalidation/", type: official, section: "RUN / COPY-ADD / build args / secrets", accessed: 2026-12-18}
 - {id: docker-buildkit, title: "BuildKit", url: "https://docs.docker.com/build/buildkit/", type: official, section: "Overview", accessed: 2026-12-18}

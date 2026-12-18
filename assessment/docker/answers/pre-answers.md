@@ -23,7 +23,8 @@ host it runs on.
 
 ### P3 · concept `A0.troubleshoot` · 2 pts
 - **Outcome:** the second `docker run` fails, and the container does not start.
-- **Reason:** a host port can be published by only one container at a time.
+- **Reason:** both containers try to bind the same host IP address, protocol and port: `-p 8000:8000` means TCP 8000
+  on all host addresses. (Different host addresses, or TCP vs UDP, would not conflict.)
 - In the recording, the CLI printed `Bind for 0.0.0.0:8000 failed: port is already allocated` and exited with code
   **125** (code 125 means Docker itself failed, not your app).
 - Source: `recorded/orientation/11-port-conflict.txt`.

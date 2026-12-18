@@ -41,4 +41,6 @@ Review feedback (2026-12-18): stabilise A0, C1 and D1 first. With no external le
 2. Post-assessment passes the bar in `assessment/docker/README.md`; every weak concept in `self-review.md` is fixed
    in the content or explained.
 3. Technical review of A0, C1 and D1, claim by claim against `notes.md`.
-4. Later, when people are available: the learner test and the S0 walkthrough from the original plan.
+4. **Limitation:** passing the self-assessment shows the reviewer's own understanding, not that the units work for
+   unfamiliar developers. It is necessary but not sufficient. The learner test and the S0 walkthrough from the
+   original plan stay open until people are available, and the units stay "draft" until then.
