@@ -1,0 +1,4 @@
+$ docker run --rm -v devcore-perm:/data devcore-worker sh -c 'ls -ldn /data; touch /data/ok && echo written'
+drwxr-xr-x    2 1000     1000          4096 Dec 18 16:12 /data
+written
+(exit 0)

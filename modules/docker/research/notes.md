@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -327,3 +327,10 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
   mount: "pre-existing files are obscured"; tmpfs removed on stop, "may be written to a swap file"; `rm -v` removes
   anonymous volumes, named ones kept; `--rm` removes anonymous volumes. The /var/lib/docker/volumes path appears only
   in doc example output (recorded here). Not checked: `docker volume prune` defaults (not taught in detail).
+- `lab-dind29-permissions` (unit F2; no userns-remap): image with `USER worker` (uid 1000) → `touch: … Permission
+  denied` on a host folder owned 0:0 mode 755; inside, `ls -ln` shows 0 0. `chown 1000:1000` → written (owner 1000);
+  `--user 0:0` → written (owner 0). A root container's file is `0 0` on the host. New named volume over the image's
+  `/data` (owned 1000) → owned 1000, writable. `:ro` → `Read-only file system` even as root.
+- Docs (F2): userns-remap maps container uid 0 to a subordinate host uid (/etc/subuid); "if volumes are mounted from the
+  host, file ownership must be pre-arranged"; rootless runs "the Docker daemon and containers inside a user namespace";
+  bind mounts `:z` shared / `:Z` private SELinux labels. Not stated: userns-remap is on by default (it is configured).

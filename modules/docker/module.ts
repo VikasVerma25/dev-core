@@ -200,7 +200,22 @@ const units: UnitMeta[] = [
     sources: ['docker-storage-overview', 'docker-volumes', 'docker-bind-mounts', 'docker-tmpfs', 'docker-cli-rm', 'dockerfile-reference', 'docker-overlay2', 'lab-dind29-storage'],
     load: () => import('./units/StorageUnit'),
   },
-  planned('permissions', P.storage, 'Permission denied', 'The worker cannot write to a bind-mounted folder', ['data-persistence']),
+  {
+    id: 'permissions',
+    part: P.storage,
+    title: 'Permission denied',
+    situation: 'The worker cannot write to a bind-mounted folder',
+    prereqs: ['data-persistence'],
+    status: 'draft',
+    ladder: {
+      L1: 'Host permissions apply to bind mounts; USER sets the uid',
+      L2: 'Numbers, not names; chown to the uid or --user to the owner',
+      L3: 'Why root and 777 backfire; named volumes take the image owner; :ro',
+      L4: 'userns-remap and rootless change the mapping; fixed numeric uids; SELinux labels; interview',
+    },
+    sources: ['docker-bind-mounts', 'docker-volumes', 'dockerfile-reference', 'docker-userns-remap', 'docker-rootless', 'lab-dind29-permissions'],
+    load: () => import('./units/PermissionsUnit'),
+  },
   planned('crlf-entrypoint', P.storage, 'The file that does not exist', 'entrypoint.sh: no such file or directory', ['data-persistence']),
   {
     id: 'memory-limits',
