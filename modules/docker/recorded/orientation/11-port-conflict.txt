@@ -1,0 +1,8 @@
+$ docker run -d --name p1 -p 8000:8000 tally
+$ docker run -d --name p2 -p 8000:8000 tally
+67b2e72a15af9c6ae66206da274846bc32430740c687a5e663ac66292a303e61
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint p2 (391ca74a803d0b58eaeae8e07991239a9d0aea4d4d3e93b6ed33391b5fcd6aa7): Bind for 0.0.0.0:8000 failed: port is already allocated
+
+Run 'docker run --help' for more information
+$ echo $?
+125

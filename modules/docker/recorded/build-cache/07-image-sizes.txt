@@ -1,0 +1,3 @@
+devcore-tally:ordered	207MB
+devcore-tally:cleanup	207MB
+devcore-tally:naive	207MB

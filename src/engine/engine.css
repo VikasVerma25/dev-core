@@ -1,0 +1,101 @@
+/* Term */
+.term-word {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0;
+  border-bottom: 2px dotted var(--primary); cursor: help;
+}
+.term-def {
+  display: block; margin: 0.4em 0 0.6em; padding: 0.6em 0.8em;
+  background: var(--surface-2); border-left: 3px solid var(--primary);
+  border-radius: var(--r-sm); font-size: 0.92em; color: var(--ink-2);
+}
+.term-def[hidden] { display: none; }
+
+/* Lens */
+.lens { display: inline-flex; gap: 0.5rem; flex-wrap: wrap; }
+
+/* Rung rail */
+.rail { display: flex; flex-direction: column; gap: 0.25rem; position: sticky; top: 1rem; }
+.rail-rung {
+  display: flex; gap: 0.6rem; align-items: center; text-align: left;
+  background: none; border: 0; padding: 0.45rem 0.6rem; border-radius: var(--r-sm);
+  font: inherit; font-size: 0.85rem; color: var(--ink-2); cursor: pointer;
+}
+.rail-rung small { display: block; font-size: 0.75rem; }
+.rail-rung[aria-current='step'] { color: var(--ink); box-shadow: var(--clay-pressed); }
+.rail-dot {
+  width: 14px; height: 14px; border-radius: 50%; flex: none;
+  background: var(--surface-2); box-shadow: var(--clay-soft);
+}
+.rail-rung[data-proved] .rail-dot { background: var(--ok); }
+.rail-rung[aria-current='step'] .rail-dot { outline: 3px solid var(--primary); outline-offset: 1px; }
+
+/* Predict */
+.predict {
+  border: 2px dashed var(--primary); border-radius: var(--r-md);
+  padding: 0.8rem 1rem 1rem; margin: 1rem 0; background: var(--surface-2);
+}
+.predict legend { padding: 0 0.4rem; font-weight: 600; }
+.predict-tag {
+  background: var(--primary); color: var(--primary-ink); border-radius: 999px;
+  padding: 0.1em 0.6em; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.predict-opt { display: flex; gap: 0.5rem; align-items: center; padding: 0.25rem 0; }
+.predict-opt code { font-size: 0.85em; }
+.predict .clay-btn { margin-top: 0.6rem; }
+
+/* Check */
+.check { border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; margin: 1rem 0; background: var(--canvas); }
+.check legend { padding: 0 0.4rem; font-weight: 600; }
+.check-tag { background: var(--secondary); color: #fff; border-radius: 999px; padding: 0.1em 0.6em; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.check-why { margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; border-radius: var(--r-sm); background: var(--warn-bg); }
+.check-why[data-ok] { background: var(--ok-bg); }
+
+/* Recorded terminal */
+.recorded { margin: 1rem 0; border-radius: var(--r-md); overflow: hidden; background: var(--term); color: var(--term-ink); }
+.recorded figcaption { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; align-items: center; padding: 0.6rem 0.8rem; font-size: 0.82rem; border-bottom: 1px solid #3a4258; }
+.recorded figcaption .badge.recorded { color: #8cc8f7; }
+.recorded figcaption small { margin-left: auto; color: #a8b0c4; }
+.recorded pre { margin: 0; padding: 0.8rem; overflow: auto; font-size: 0.78rem; line-height: 1.5; }
+.term-nc { display: block; margin-top: 0.3em; }
+.term-more { display: inline-block; margin-top: 0.3em; font-size: 0.85em; color: var(--primary); }
+
+/* Command anatomy */
+.anatomy { margin: 1rem 0; border-radius: var(--r-md); background: var(--term); color: var(--term-ink); overflow: hidden; }
+.anatomy figcaption { padding: 0.5rem 0.8rem; font-size: 0.82rem; border-bottom: 1px solid #3a4258; }
+.anatomy-cmd { padding: 0.8rem; font-family: var(--font-mono); font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.anatomy-cmd button {
+  font: inherit; color: inherit; background: transparent; border: 1px dashed #56607a;
+  border-radius: 6px; padding: 0.1rem 0.35rem; cursor: pointer;
+}
+.anatomy-cmd button[aria-pressed='true'] { background: #3b4562; border-style: solid; border-color: #8cc8f7; }
+.anatomy-note { margin: 0; padding: 0.7rem 0.8rem; background: #2b3245; font-size: 0.9rem; }
+.anatomy-note code { color: #8cc8f7; margin-right: 0.4rem; }
+
+/* Player */
+.player { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.player input[type='range'] { flex: 1; min-width: 6rem; accent-color: var(--primary); }
+.player-count { font-size: 0.8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.clay-btn.tiny { padding: 0.15em 0.55em; font-size: 0.8rem; }
+
+/* Instrument panel (shared by all labs) */
+.lab { display: flex; flex-direction: column; gap: 1rem; position: relative; }
+.lab-head { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.lab-head h2 { margin: 0; font-size: 1.15rem; }
+.lab-head .lens { margin-left: auto; }
+.lab[data-locked] .lab-body { filter: blur(3px) saturate(0.6); opacity: 0.7; }
+.lab[data-locked]::after {
+  content: 'Make your prediction to unlock'; position: absolute; inset: 40% 0 auto; text-align: center;
+  font-weight: 600; color: var(--ink);
+}
+.lab-body { display: flex; flex-direction: column; gap: 1rem; transition: filter var(--t-med) var(--ease); }
+
+.canvas {
+  background: var(--canvas); border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: 0.75rem;
+}
+.file-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); margin-bottom: 0.5rem; }
+
+@keyframes cascade { from { transform: translateX(-6px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+/* Long questions: keep the legend inside the box instead of straddling the border */
+.check legend, .predict legend { float: left; width: 100%; padding: 0 0 0.5rem; }
+.check legend + *, .predict legend + * { clear: both; }

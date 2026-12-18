@@ -1,0 +1,561 @@
+# Project Brief: Interactive Developer Learning Platform
+
+## 1. Product Vision
+
+Build a modern, highly interactive developer learning platform that teaches software engineering technologies through practical, scenario-driven experiences rather than traditional courses or static documentation.
+
+The platform will contain multiple independent but consistently designed learning modules, including:
+
+- Python
+- Docker
+- Kubernetes
+- Git & GitHub
+- MongoDB
+- Elasticsearch
+- Flask
+- FastAPI
+- More technologies will be added in the future.
+
+The goal is to help developers understand not just *what a technology does*, but:
+
+- Why it was created.
+- What problems it solves.
+- What limitations existed before it.
+- Why alternative approaches are insufficient in certain situations.
+- How it works internally.
+- How developers actually use it in real-world systems.
+- What problems, bugs, and unexpected situations arise when using it.
+- How to troubleshoot and make engineering decisions.
+
+The platform should feel like an interactive engineering playground, not an online course or a documentation portal.
+
+## 2. Core Learning Philosophy
+
+### A. Problem-first, technology-second
+
+Never start a learning experience with a list of definitions and features.
+
+Start with a problem that a developer might encounter.
+
+For example, when introducing Docker:
+
+Instead of:
+"What is Docker?"
+
+Start with:
+"You built a Python application on your machine. It works perfectly. You send it to another developer, but it fails because they have a different Python version and missing dependencies."
+
+Let the learner understand the problem first.
+
+Then progressively introduce:
+1. Why this problem occurs.
+2. How developers traditionally handled it.
+3. Why those approaches become difficult at scale.
+4. How Docker addresses the problem.
+5. What happens internally.
+6. How to solve the problem practically.
+
+Apply this philosophy to every technology.
+
+### B. Progressive learning
+
+Every module should take the learner from fundamentals to advanced engineering concepts.
+
+However, learning should not feel like completing an endless syllabus.
+
+Use short, focused learning experiences that progressively increase in complexity.
+
+A learner should feel that every section has taught them something useful.
+
+### C. Real-world engineering scenarios
+
+Teach concepts through realistic developer situations.
+
+Examples:
+
+**Python**
+- Why does a Python application become slow?
+- When should you use multiprocessing instead of multithreading?
+- Why does the GIL matter?
+- What happens when multiple requests access shared state?
+- Why does a generator help with large datasets?
+
+**Docker**
+- Why does an application work locally but fail inside a container?
+- Why are Docker images becoming unnecessarily large?
+- Why does a container exit immediately?
+- How do volumes solve data persistence problems?
+- How do multi-stage builds reduce image size?
+
+**Kubernetes**
+- Your application is running, but users cannot access it. How do you investigate?
+- Why does Kubernetes restart containers?
+- What happens when a pod crashes?
+- Why do we need Services when pods already have IP addresses?
+- How does Kubernetes handle scaling?
+
+**Git & GitHub**
+- Two developers modify the same file. How does Git resolve the conflict?
+- What actually happens during a rebase?
+- Why is reverting different from resetting?
+- How do teams maintain clean Git histories?
+
+**MongoDB**
+- Why choose a document database?
+- When should data be embedded versus referenced?
+- Why is a query slow?
+- How do indexes work internally?
+- What happens when multiple operations modify the same document?
+
+**Elasticsearch**
+- Why is traditional database searching insufficient for certain use cases?
+- How does inverted indexing work?
+- Why does Elasticsearch use shards and replicas?
+- Why is a query slow despite having an index?
+- How do mappings affect indexing and storage?
+
+**Flask & FastAPI**
+- What happens when an HTTP request reaches a backend application?
+- How does routing work?
+- Why do we need middleware?
+- How does dependency injection work in FastAPI?
+- How should an API handle concurrent requests?
+- How do authentication, validation, and error handling fit together?
+
+These are illustrative scenarios, not a fixed syllabus. Each module should have its own carefully designed learning journey.
+
+## 3. Learning Experience & Interaction Design
+
+This is one of the most important aspects of the product.
+
+Avoid creating a website that simply displays text with generic cards, lists, and code snippets.
+
+The learning experience should be visual, interactive, and exploratory.
+
+### A. Interactive explanations
+
+Wherever possible, let learners interact with concepts instead of merely reading about them.
+
+Examples:
+
+- Visualize how a Python list grows in memory.
+- Show how threads execute and where synchronization is required.
+- Visualize Docker image layers being created.
+- Show what happens when a container starts and stops.
+- Animate how Kubernetes distributes workloads.
+- Visualize Git commits, branches, merges, and rebases.
+- Show how MongoDB indexes locate documents.
+- Animate how Elasticsearch inverted indexes map terms to documents.
+- Visualize an HTTP request moving through middleware and route handlers.
+
+### B. Simulations and playgrounds
+
+Build interactive simulations wherever they provide meaningful learning value.
+
+Examples:
+- Let users modify thread counts and observe execution behavior.
+- Let users experiment with Docker image layers.
+- Let users simulate pod failures and observe recovery.
+- Let users create Git branches and perform merges.
+- Let users construct MongoDB queries and understand execution.
+- Let users explore Elasticsearch indexing and searching.
+
+These do not all need to be full-fledged real execution environments.
+
+A well-designed visual simulation can teach an internal mechanism more effectively than a complicated playground.
+
+Clearly distinguish simulated behavior from actual execution.
+
+### C. Scenario-based challenges
+
+Include small engineering challenges throughout the modules.
+
+For example:
+
+"You deployed your application, but the container keeps restarting. What would you investigate first?"
+
+Allow learners to:
+- Analyze the situation.
+- Explore relevant clues.
+- Choose an approach.
+- Observe the result.
+- Understand why the solution works or fails.
+
+Avoid making these generic multiple-choice quizzes. They should test engineering understanding and reasoning.
+
+### D. Curiosity-driven learning
+
+Create opportunities for learners to explore deeper concepts.
+
+For example:
+
+While learning Docker volumes, introduce a question:
+
+"What happens to your database data when the container is deleted?"
+
+This should naturally lead to the next exploration.
+
+Use optional deep dives, related concepts, interesting engineering facts, and follow-up scenarios.
+
+The learner should always have a reason to continue exploring.
+
+## 4. Visual Design & UI/UX Direction
+
+### Primary aesthetic: Claymorphism
+
+Use a sophisticated Claymorphic design language as the foundation of the interface.
+
+Visual characteristics:
+
+- Soft, rounded, tactile surfaces.
+- Subtle raised and inset elements.
+- Layered surfaces with soft shadows.
+- Gentle depth and dimensionality.
+- Smooth, rounded corners.
+- Carefully controlled gradients.
+- Soft ambient lighting.
+- Interactive elements that feel physically responsive.
+
+The interface should feel modern, premium, playful, and technical.
+
+Avoid making it look childish or overly decorative.
+
+### Visual guidelines
+
+- Use a cohesive color palette with a clear primary and secondary color system.
+- Establish strong typography and visual hierarchy.
+- Use depth and surface variations to distinguish different interface regions.
+- Use soft shadows thoughtfully rather than applying heavy shadows everywhere.
+- Use animations and transitions to make interactions feel natural.
+- Ensure code blocks remain highly readable and visually distinct from the clay surfaces.
+- Maintain sufficient contrast and accessibility.
+
+### Avoid
+
+- Generic SaaS dashboards.
+- Repetitive card grids.
+- Excessive gradients.
+- Unnecessary decorative illustrations.
+- Huge blocks of text.
+- Overly complicated navigation.
+- Excessive animations that distract from learning.
+- Making every component look like a floating clay card.
+
+The interface should have its own recognizable visual identity.
+
+### Animation and visual storytelling
+
+Use purposeful animations to explain concepts and provide feedback.
+
+Examples:
+- Flow animations for requests and data movement.
+- Step-by-step execution visualizations.
+- Animated state transitions.
+- Interactive diagrams.
+- Progress animations.
+- Micro-interactions when users complete challenges.
+
+Animations should explain something, not merely decorate the interface.
+
+## 5. Platform Structure
+
+The platform should have a central learning dashboard and independent technology modules.
+
+### Main dashboard
+
+The dashboard should communicate:
+
+- Available technologies.
+- Learning progress.
+- Recently explored topics.
+- Current learning journeys.
+- Completed challenges.
+- Suggested next learning experiences.
+
+Do not turn this into a conventional analytics dashboard.
+
+The primary purpose is to encourage exploration and make learning progress tangible.
+
+### Technology modules
+
+Each technology should have its own dedicated learning environment.
+
+For example:
+
+Python → Python Learning Environment
+
+Docker → Docker Learning Environment
+
+Kubernetes → Kubernetes Learning Environment
+
+Each module should contain:
+- A structured learning journey.
+- Concept explanations.
+- Real-world scenarios.
+- Interactive visualizations.
+- Practical challenges.
+- Troubleshooting exercises.
+- Advanced explorations.
+
+Although the underlying structure should be consistent, individual modules should have enough flexibility to support the unique characteristics of each technology.
+
+Do not force every technology into an identical sequence or template.
+
+## 6. Content Architecture & Teaching Standards
+
+Content quality is more important than content quantity.
+
+Every concept should be technically accurate, practical, and easy to understand without oversimplifying important engineering details.
+
+A typical learning experience may follow this structure:
+
+1. **The Problem:** Introduce a realistic engineering problem.
+2. **The Context:** Explain why the problem exists.
+3. **The Existing Approaches:** Explore how developers traditionally solve it.
+4. **The Limitation:** Explain where those approaches fail or become inefficient.
+5. **The Concept:** Introduce the technology or underlying mechanism.
+6. **Under the Hood:** Explain what actually happens internally.
+7. **Visual Exploration:** Make the mechanism understandable through diagrams or interactions.
+8. **Practical Implementation:** Demonstrate the concept with real code or commands.
+9. **Troubleshooting:** Introduce common failures and debugging techniques.
+10. **Engineering Decisions:** Explain when to use it, when not to use it, and the trade-offs.
+11. **Challenge:** Let the learner apply their understanding.
+
+This is a flexible teaching framework, not a mandatory checklist for every small topic.
+
+Avoid repetitive explanations and unnecessary sections.
+
+## 7. Extensibility & Architecture
+
+The platform must be designed for continuous expansion.
+
+More technologies and learning modules will be added over time.
+
+Adding a new technology should not require rebuilding the application or duplicating large amounts of UI code.
+
+Design a modular architecture with:
+
+- A reusable platform shell.
+- Independent technology modules.
+- Reusable learning experience components.
+- A consistent content schema.
+- Reusable visualization and simulation components.
+- Module-specific configuration.
+- Centralized progress tracking.
+- Extensible navigation and discovery.
+
+Keep content separate from presentation wherever practical.
+
+A module should be able to define its own learning structure, scenarios, challenges, visualizations, and navigation without compromising the overall design consistency.
+
+Do not over-engineer the architecture. Keep the implementation straightforward and maintainable.
+
+## 8. Progress & Engagement
+
+Learning progress should feel meaningful.
+
+Avoid relying exclusively on percentage-completed indicators.
+
+Consider:
+- Learning journey progression.
+- Completed practical challenges.
+- Concepts explored.
+- Skills unlocked.
+- Scenario completion.
+- Learning milestones.
+
+Use visual feedback and satisfying interactions to make progress tangible.
+
+Do not introduce unnecessary gamification, leaderboards, or badges just for engagement.
+
+The objective is to encourage genuine learning.
+
+## 9. Technical & Product Quality
+
+The application should be:
+
+- Responsive across desktop, tablet, and mobile.
+- Fast and lightweight.
+- Accessible.
+- Easy to maintain.
+- Modular and extensible.
+- Consistent in its design language.
+- Built with reusable components.
+- Designed to support future technologies and learning experiences.
+
+Use animations efficiently and avoid unnecessary dependencies.
+
+Maintain a clean separation between application logic, content, and visualization logic.
+
+## 10. Development Approach
+
+Do not immediately start generating the entire application.
+
+First:
+
+1. Inspect the existing repository, codebase, and dependencies.
+2. Understand the existing architecture and identify what can be reused.
+3. Translate this product vision into a detailed product and technical plan.
+4. Propose the information architecture and navigation.
+5. Establish the Claymorphic design system.
+6. Define the reusable module and content architecture.
+7. Design the learning experience for one representative technology.
+8. Validate the proposed experience before scaling it across other technologies.
+
+Build incrementally.
+
+Prioritize the quality of one complete learning experience over the quantity of partially implemented modules.
+
+Do not populate every technology with shallow placeholder content just to make the application appear complete.
+
+## 11. Definition of Success
+
+The product should achieve the following:
+
+- A developer opens the platform and immediately feels interested in exploring.
+- Learning a technology feels like solving engineering problems, not watching a course.
+- Complex internal mechanisms become understandable through interactive visual explanations.
+- Learners understand why a technology exists before memorizing its features.
+- Practical scenarios build the ability to reason through real-world engineering problems.
+- The learning experience creates curiosity to explore concepts more deeply.
+- Every module feels cohesive with the platform while retaining its own character.
+- Adding new technologies remains straightforward.
+
+**The central principle: Teach developers to think like engineers, not just memorize how to use tools.**
+
+
+# Content Research & Knowledge Standards
+
+## 1. Research Before Authoring
+
+Do not generate technical learning content solely from the model's existing knowledge.
+
+Research the subject before creating lessons, scenarios, explanations, or visualizations.
+
+Use the following source hierarchy:
+
+1. Official documentation of the technology.
+2. Official tutorials, examples, and technical guides.
+3. Authoritative engineering books and reference materials.
+4. Official GitHub repositories, source code, discussions, and issues.
+5. Engineering blogs and production case studies.
+6. Stack Overflow, Reddit, and developer community discussions for common problems and practical experiences.
+
+Official documentation should be the primary source of truth for technical behavior, API usage, configuration, and version-specific details.
+
+Community discussions should provide practical context, not override authoritative technical information.
+
+## 2. Content Quality Requirements
+
+Every lesson must be:
+
+- Technically accurate.
+- Based on verifiable information.
+- Practical and relevant to software development.
+- Explained from first principles where appropriate.
+- Supported by realistic examples.
+- Progressively structured from fundamentals to advanced concepts.
+
+Avoid generic AI-generated explanations, superficial definitions, and repetitive content.
+
+Do not invent technical behavior, command outputs, performance benchmarks, or production scenarios.
+
+## 3. Scenario Research
+
+Research common engineering problems associated with each technology.
+
+Look for:
+
+- Frequently encountered developer problems.
+- Production failures and debugging experiences.
+- Performance bottlenecks.
+- Architectural limitations.
+- Configuration mistakes.
+- Common misconceptions.
+- Trade-offs between alternative approaches.
+- Lessons learned from actual engineering incidents.
+
+Convert these findings into original educational scenarios.
+
+Do not blindly copy tutorials or reproduce community answers as lessons.
+
+## 4. Technical Depth
+
+Explain not just how to use a feature but why it works.
+
+Where relevant, cover:
+
+- Internal mechanisms.
+- Architecture and execution flow.
+- Memory and resource management.
+- Concurrency and parallelism.
+- Networking and communication.
+- Data structures and algorithms.
+- Performance implications.
+- Failure modes and recovery.
+- Scaling considerations.
+
+Choose depth according to the concept. Do not force unnecessary internals into beginner lessons.
+
+## 5. References and Traceability
+
+Maintain references for every substantial learning unit.
+
+Each lesson should have:
+- Source title.
+- Source URL.
+- Source type.
+- Relevant section or chapter.
+- Technology version, where applicable.
+
+Clearly distinguish official documentation, independently researched explanations, and illustrative examples.
+
+Do not fabricate citations or source links.
+
+When sources disagree, investigate the discrepancy and explain version differences or contextual assumptions.
+
+## 6. Version Awareness
+
+Use current stable technology documentation as the default reference.
+
+However:
+- State relevant version assumptions.
+- Avoid mixing incompatible versions.
+- Clearly identify deprecated features.
+- Explain when behavior differs across versions.
+- Prefer stable APIs and recommended practices unless teaching historical behavior.
+
+## 7. Continuous Content Improvement
+
+Content should be treated as a maintained knowledge base.
+
+When adding or updating lessons:
+- Verify existing explanations.
+- Check whether recommendations remain valid.
+- Review examples against supported versions.
+- Identify outdated commands and configurations.
+- Preserve references and update them when necessary.
+
+The ultimate objective is to produce a trustworthy engineering learning resource, not simply a large collection of generated tutorials.
+
+
+# workflow for every new module:
+
+1. Research
+   
+   Study official documentation, books, implementation details, and common engineering problems.
+2. Build a knowledge map
+   
+   Identify fundamentals, dependencies between concepts, advanced topics, and practical scenarios.
+3. Design learning journeys
+   
+   Decide how a developer progresses from understanding the problem to solving it.
+4. Validate technical content
+   
+   Verify explanations, commands, code examples, and expected outputs.
+5. Design interactive experiences
+   
+   Decide which concepts need animations, diagrams, simulations, or actual code execution.
+6. Implement and review
+   
+   Build the module, test interactions, and review the learning experience end to end.

@@ -1,0 +1,2 @@
+$ docker build -q -t tally .
+sha256:c06819713d0cfa3e2c5b2e42bd2f2c656a63620e91339300c233df1d4a5a945b

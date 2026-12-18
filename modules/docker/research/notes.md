@@ -1,0 +1,213 @@
+# Docker module — D0 research notes
+
+Accessed 2026-12-18. Source ids → `sources.yaml`. "Lab" = recorded run on the capture host
+(Docker 19.03.11 / API 1.40, runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off).
+Lab images were pulled for the runs and removed afterwards; only `devcore-*` containers were created, all removed.
+
+## Summary of verdicts
+
+| # | Claim | Verdict |
+|---|---|---|
+| M1 | Container = host process with namespaces/cgroups, not a VM | confirmed + nuance (Desktop runs a VM) |
+| M2 | Deleting in a later layer doesn't shrink the image | confirmed |
+| M3 | First cache miss invalidates every later step | confirmed + nuance (BuildKit stages) |
+| M4 | `RUN apt-get update` cached by command string | confirmed |
+| M5 | `latest` is just the default, mutable tag | confirmed |
+| M6 | Secret removed later still in earlier layer/history | confirmed |
+| M7 | `docker stop`: SIGTERM, 10 s, SIGKILL | nuanced (Windows 30 s; configurable signal) |
+| M8 | Shell form may leave `sh` as PID 1 | **corrected** (image-dependent; exec form alone is not enough) |
+| M9 | Restarting hides the cause | n/a — practice guidance, no factual claim to source |
+| M10 | `EXPOSE` doesn't publish | confirmed + nuance (`-P`) |
+| M11 | `localhost` = container's own netns | confirmed + nuance (`--network host`) |
+| M12 | Name resolution only on user-defined networks | confirmed + nuance (`--link`, Compose) |
+| M13 | Published ports bypass ufw | confirmed + nuance (firewalld zone, DOCKER-USER, nftables) |
+| M14 | Data lost on remove, not stop; volumes survive | confirmed (stop-persistence: lab, not docs) |
+| M15 | Container root = host UID 0 unless userns/rootless | **nuanced** (same UID, reduced capabilities) |
+| M16 | Memory limit → kernel kills at the limit | **nuanced** (reclaim first; any process; OOMKilled semantics) |
+| M17 | `--cpus` is time quota; runtimes read host CPU count | nuanced (Go ≥1.25 aware; musl vs glibc) |
+| M18 | `depends_on` = start order unless `service_healthy` | confirmed + nuance (3 conditions, `restart`) |
+| M19 | Alpine trade-offs (musl) | nuanced (musllinux wheels now common) |
+| ⚠ | see §B (build, runtime, network, resources, images, versions) | mostly confirmed; 6 unconfirmed |
+
+## Corrections the plan files need
+
+1. **M8 truth (stages §0.2, topics D1/line 197).** Replace with: *"Signals reach your app only if it is PID 1 **and** installs a SIGTERM handler, or an init (`--init`/tini) forwards them. Whether shell form leaves `sh` as PID 1 depends on the image's `/bin/sh`: Debian/Ubuntu (dash) keep `sh` as PID 1; Alpine (busybox ash) and `bash -c` exec the last command."* Lab: exec-form `sleep`, `bash -c`, and `python` without a handler all took ~10.5 s and exited 137.
+2. **M7 truth:** "SIGTERM (or the image's `STOPSIGNAL` / `--stop-signal`), wait the stop timeout (daemon default 10 s Linux, 30 s Windows containers; `--stop-timeout`, `-t`), then SIGKILL."
+3. **M15 truth:** "Same UID 0 as the host (no user namespace by default) but with a reduced capability allowlist; mounts, `docker.sock`, `--privileged` or added capabilities give real-root reach. The `docker` group is root-equivalent."
+4. **M16 truth:** "At `memory.max` the kernel first reclaims (page cache is charged and reclaimable), then OOM-kills a process **in the cgroup** — not necessarily PID 1. `OOMKilled` = some process in the container was OOM-killed since last start; exit 137 only if PID 1 died."
+5. **M17 truth:** add "Go ≥ 1.25 respects the cgroup CPU limit; Python's `os.cpu_count()`/`process_cpu_count()` don't (affinity only)." Python example in topics G2 is correct but should name `process_cpu_count()` (3.13+) too.
+6. **M13 truth:** add firewalld: Docker docs say published ports bypass **ufw and firewalld** rules; mitigation is `DOCKER-USER` (iptables backend) or binding to `127.0.0.1`. The nftables backend (29.0+, experimental) has **no** `DOCKER-USER` chain.
+7. **M18 truth:** "…unless `condition: service_healthy` (needs a `healthcheck`) or `service_completed_successfully`."
+8. **Error index (§0.3):** `exec /entrypoint.sh: no such file or directory` gave **exit 1**, not 127, in the lab (runc 1.1.1) — do not group it with 127. `toomanyrequests` is the OCI `TOOMANYREQUESTS` code; Docker Hub body reads "You have reached your pull rate limit." Exit 139 = 128+SIGSEGV (convention, not a Docker-documented code).
+9. **D0 capture environment:** The capture host is cgroup v1, legacy builder default (19.03 < 23.0), no containerd image store, no nftables. C1 build-cache output, G1/G2 cgroup files (`memory.max`, `cpu.max`, `memory.events`, `cpu.stat`) and multi-platform labs must come from a current Engine (29.x) sandbox or docs, or be labelled "Docker 19.03 / cgroup v1". cgroup v1 is deprecated since 29.0.
+10. **Topics C1 (line 151):** cache key for COPY/ADD = checksum of file contents **and metadata** (e.g. permissions), mtime excluded — wording "content checksums" should add "+ metadata".
+11. **Topics line 169 (CI cache):** `registry`/`local`/`gha`/`inline` work with the default `docker` driver **only with the containerd image store**; otherwise use a `docker-container` builder. `s3`/`azblob` always need a non-default driver.
+
+## Claims left unconfirmed
+
+- Whether `RUN --mount=type=cache` contents are exported by `--cache-to` (docs opened don't say).
+- Docker Desktop version where BuildKit became default; Desktop version where containerd store became default.
+- Engine version since which remote hosts are blocked from direct routing to container IPs by default (docs state the behaviour, not the version).
+- JVM container-awareness (JDK-8146115 page returned 403); Node `os.availableParallelism()` and cgroup quota.
+- Exact wording of: `permission denied … docker.sock`, `port is already allocated`, `bind: address already in use`, `Cannot connect to the Docker daemon`, `could not resolve host`, `no space left on device` (not looked up or reproduced this round — record in D5/D6 labs).
+- Upstream moby PR number/release for the OOMKilled semantic change (seen only via a third-party mirror; direct fetch failed).
+- Alpine/musl runtime differences beyond wheels (DNS resolver behaviour, performance) — no source opened.
+
+---
+
+## A. Misconceptions
+
+### M1 — container vs VM
+- **Verdict:** confirmed + nuance.
+- **Accurate:** A namespace makes a global resource appear private to processes inside it (types: cgroup, IPC, network, mount, PID, time, user, UTS); containers are host-kernel processes in such namespaces, limited by cgroups. **Nuance:** Docker Desktop (Windows/macOS) runs Linux containers inside a VM (WSL 2 or Hyper-V on Windows; "all Windows accounts use the same VM to build and run containers") — so "is it a VM?" has a platform-specific answer.
+- **Sources:** man-namespaces, kernel-cgroup-v2, docker-desktop-windows-install.
+
+### M2 — deleting in a later layer
+- **Verdict:** confirmed.
+- **Accurate:** Overlay deletes create a whiteout (char device 0/0) or opaque dir in the upper layer; the lower layer is unchanged, so bytes stay in the image. Fixes: delete in the same `RUN`, or multi-stage builds.
+- **Sources:** kernel-overlayfs, docker-overlay2, docker-build-best-practices.
+
+### M3 — cache cascade
+- **Verdict:** confirmed + nuance.
+- **Accurate:** A changed step rebuilds all following steps; order expensive/rarely-changing steps first (copy manifests, install deps, then copy source). **Nuance:** with BuildKit, steps in independent stages don't cascade, and unused stages are skipped.
+- **Sources:** docker-cache-optimize, docker-build-best-practices, docker-buildkit.
+
+### M4 — `apt-get update` cached
+- **Verdict:** confirmed.
+- **Accurate:** "Aside from the ADD and COPY commands, cache checking doesn't look at the files…; just the command string itself is used." RUN cache isn't invalidated between builds automatically. Best practice: `apt-get update && apt-get install` in the same `RUN`; or `--no-cache` / `--no-cache-filter`.
+- **Sources:** docker-build-cache-invalidation, docker-build-best-practices.
+
+### M5 — `latest`
+- **Verdict:** confirmed.
+- **Accurate:** "If no tag is provided, Docker defaults to `latest`." Tags are mutable; pin by digest for reproducibility.
+- **Sources:** docker-cli-image-tag, docker-build-best-practices.
+
+### M6 — secrets in layers/history
+- **Verdict:** confirmed.
+- **Accurate:** Build args and env "persist in the final image"; build args appear in `docker history`. Use `RUN --mount=type=secret,id=…` (file at `/run/secrets/<id>` by default, or `env=`), passed with `docker build --secret id=…,src=…|env=…`. Secret contents are not part of the cache key — changing a secret does **not** invalidate the cache.
+- **Sources:** dockerfile-reference, docker-build-secrets, docker-build-cache-invalidation.
+
+### M7 — `docker stop`
+- **Verdict:** nuanced.
+- **Accurate:** Sends the configured stop signal (default SIGTERM; `STOPSIGNAL`, `--stop-signal`, or `docker stop -s`), waits the timeout (daemon default **10 s Linux, 30 s Windows containers**; `--stop-timeout`, `docker stop -t`, `-1` = wait forever), then SIGKILL.
+- **Lab:** non-handling PID 1 → stop took 10.5–11.4 s, exit 137.
+- **Sources:** docker-cli-stop, docker-cli-run, dockerfile-reference, lab-host-stop.
+
+### M8 — shell form and SIGTERM
+- **Verdict:** **corrected.**
+- **Docs:** shell-form ENTRYPOINT runs "as a subcommand of `/bin/sh -c`, which does not pass signals… will not be the container's PID 1". This is the general rule; in practice it depends on `/bin/sh`.
+- **Debian dash:** Debian disables the upstream `sh -c` → exec optimization (patch 0004 in dash 0.5.12-12; backed out in 0.5.7-2, 2011, never re-enabled).
+- **Lab (PID 1 = `/proc/1/comm`), `sh -c "sleep 30"` and `sh -c "echo; sleep 30"`:**
+
+  | Image | /bin/sh | PID 1 |
+  |---|---|---|
+  | alpine:3.21 | busybox 1.37.0 | `sleep` (both forms) |
+  | debian:bookworm-slim | dash 0.5.12-2 | `sh` |
+  | debian:trixie-slim | dash 0.5.12-12 | `sh` |
+  | ubuntu:24.04 | dash 0.5.12-6ubuntu5 | `sh` |
+  | python:3.10.6 (Debian) | dash | `sh` |
+  | debian + `bash -c` | bash 5.2.15 | `sleep` (both forms) |
+
+- **Bigger trap:** being PID 1 is not enough. Kernel: only signals for which init has installed a handler are delivered to a namespace's init (SIGKILL/SIGSTOP from an ancestor namespace are forced). Lab: exec-form `sleep 60` and `python -c time.sleep(60)` as PID 1 ignored SIGTERM → 10 s → 137. With `--init` (docker-init = tini): 0.46 s, exit 143, for both exec and shell form.
+- **Bonus lab:** `sh -c 'kill -SEGV $$'` as PID 1 on Alpine exited **0** — the SIGSEGV was ignored by PID 1. Same command in a child shell → 139.
+- **Sources:** dockerfile-reference, docker-build-best-practices (use `exec` in entrypoint scripts), debian-dash-patches, debian-dash-changelog, man-dash, man-pid-namespaces, docker-cli-run, docker-multi-service, lab-host-shell-pid1, lab-host-stop.
+
+### M9 — restarting fixes it
+- **Verdict:** n/a (operational guidance). Fine to teach as judgment; nothing to source.
+
+### M10 — `EXPOSE`
+- **Verdict:** confirmed + nuance.
+- **Accurate:** "The EXPOSE instruction doesn't actually publish the port"; it's documentation (stored as `ExposedPorts` in image config). `-p` publishes. **Nuance:** `-P` publishes *all exposed ports* to random host ports, so EXPOSE does affect `-P`.
+- **Sources:** dockerfile-reference, docker-containers-run, oci-image-config.
+
+### M11 — `localhost`
+- **Verdict:** confirmed + nuance.
+- **Accurate:** A network namespace isolates devices, IP stacks, routing tables, firewall rules and port numbers; `localhost` in a bridge-networked container is its own loopback. `--dns=127.0.0.1` likewise refers to the container's loopback. **Nuance:** with `--network host` the container shares the host's namespace, so localhost is shared (on Docker Desktop, the container can't bind host IPs).
+- **Sources:** man-network-namespaces, docker-network-overview, docker-network-host.
+
+### M12 — name resolution
+- **Verdict:** confirmed + nuance.
+- **Accurate:** User-defined networks: containers resolve each other by name/alias through the embedded DNS server at **127.0.0.11** (forwards external lookups to the host's DNS). Default bridge: containers get a copy of the host `/etc/resolv.conf`, reach each other by IP only, unless legacy `--link`. Default `bridge` is "a legacy detail… not recommended for production". **Nuance:** Compose works "by name" because it creates a user-defined network (Compose behaviour itself not opened this round).
+- **Sources:** docker-network-bridge, docker-network-overview.
+
+### M13 — firewall
+- **Verdict:** confirmed + nuance. ⚠ resolved.
+- **Accurate:** Docker docs: "when you expose container ports using Docker, these ports bypass your firewall rules" (ufw **or firewalld**). Reason: Docker routes in the `nat` table before ufw's `INPUT`/`OUTPUT` chains. Ports publish to `0.0.0.0` and `[::]` by default — "Publishing container ports is insecure by default." Mitigations: `-p 127.0.0.1:…`, daemon/network default host binding (`com.docker.network.bridge.host_binding_ipv4`), rules in `DOCKER-USER` (iptables backend). With firewalld, Docker creates a `docker` zone (target ACCEPT) and a `docker-forwarding` policy.
+- **Version notes:** Docker supports only `iptables-nft` and `iptables-legacy`; rules written directly with `nft` are not supported (iptables backend). nftables backend: **experimental since Engine 29.0.0**, opt-in via `firewall-backend: nftables`; no `DOCKER-USER` chain; not in Swarm mode; you must enable IP forwarding yourself. Since 28.0.0, L2 neighbours can no longer reach ports published to localhost. Direct routing to container IPs is blocked by default (gateway mode `nat`); `nat-unprotected` restores legacy access (version of that default: unconfirmed).
+- **Sources:** docker-install-ubuntu, docker-packet-filtering, docker-port-publishing, docker-firewall-iptables, docker-firewall-nftables.
+
+### M14 — data lifetime
+- **Verdict:** confirmed.
+- **Accurate:** "Data written to the container layer doesn't persist when the container is destroyed"; volumes "retain data even after the containers using them are removed"; tmpfs data is lost on stop/restart. Stop preserves the writable layer (not stated on the page opened — show it in the F1 lab).
+- **Sources:** docker-storage-overview.
+
+### M15 — root in a container
+- **Verdict:** nuanced.
+- **Accurate:** Without `userns-remap` (opt-in) or rootless mode, container UID 0 is host UID 0. But Docker drops all capabilities except an allowlist, so "root within a container has much less privileges than the real root" — until bind mounts of host paths, `docker.sock`, `--privileged` or added capabilities give it real reach. "The `docker` group grants root-level privileges to the user." `userns-remap` maps container root to e.g. host UID 231072; the daemon still runs as root (rootless runs both unprivileged).
+- **Sources:** docker-security, docker-userns-remap, docker-linux-postinstall.
+
+### M16 — memory limit
+- **Verdict:** nuanced.
+- **Accurate (cgroup v2):** memory controller charges page cache, anonymous memory, kernel structures (dentries/inodes) and TCP socket buffers. At `memory.max` the kernel reclaims first; "If… usage reaches this limit and can't be reduced, the OOM killer is invoked in the cgroup." `memory.high` throttles and never invokes OOM. `memory.events` has `oom` and `oom_kill` counters. So page cache counts toward usage but is reclaimable — high "usage" ≠ about to die.
+- **Docker:** kernel "kills processes in a container"; `--memory-swap` unset ⇒ swap allowed equal to `--memory` (if host has swap); `--oom-kill-disable` only with `-m`. `OOMKilled` semantics changed (moby commit 57d2d6ef, Aug 2022, via mirror): set when **any** process in the container is OOM-killed since last start, immediately, not sticky. So a worker child can be OOM-killed while the container keeps running with `OOMKilled: true`.
+- **Lab (cgroup v1):** `-m 64m --memory-swap 64m`, Python allocating 200 MB → exit 137, `OOMKilled=true`.
+- **Sources:** kernel-cgroup-v2, docker-resource-constraints, docker-cli-run, moby-oomkilled-commit-mirror, lab-host-exitcodes.
+
+### M17 — `--cpus`
+- **Verdict:** nuanced.
+- **Accurate:** `--cpus=1.5` ≡ `--cpu-period=100000 --cpu-quota=150000` (100 ms period). cgroup v2 `cpu.max` = `"$MAX $PERIOD"`, default `max 100000`; throttling visible in `cpu.stat` `nr_throttled`/`throttled_usec`. `--cpuset-cpus` restricts affinity (what the app *sees*); shares/weight (default 1024) only matter under contention.
+- **Runtimes:** Python `os.cpu_count()` = logical CPUs in the system; `os.process_cpu_count()` (3.13+) = usable by affinity; neither mentions cgroup quota; override with `PYTHON_CPU_COUNT` / `-X cpu_count`. **Go 1.25+:** `GOMAXPROCS` defaults to the cgroup CPU limit if lower (disable: `GODEBUG=containermaxprocs=0`). JVM / Node: unconfirmed.
+- **Lab:** `--cpus 1` on 8-CPU host: `nproc`=8, Python 3.10 (glibc) `cpu_count`=8, Python 3.13 (alpine) `cpu_count`=`process_cpu_count`=8. `--cpuset-cpus 0,1`: glibc Python `cpu_count`=8 / affinity 2; **musl** Python 3.13 `cpu_count`=2 (musl's CPU count follows affinity — observed, not sourced).
+- **Sources:** docker-resource-constraints, kernel-cgroup-v2, python-os-cpu-count, go-1-25-release-notes, lab-host-cpucount.
+
+### M18 — `depends_on`
+- **Verdict:** confirmed + nuance.
+- **Accurate:** Compose starts in dependency order but "does not wait until a container is 'ready', only until it's running." Conditions: `service_started`, `service_healthy` (needs `healthcheck`), `service_completed_successfully`. `restart: true` restarts dependents when the dependency is restarted by Compose. App-level retries still needed (healthy ≠ forever healthy).
+- **Sources:** compose-startup-order.
+
+### M19 — Alpine
+- **Verdict:** nuanced.
+- **Accurate:** musl distros can't use manylinux (glibc) wheels; PEP 656 defines `musllinux_X_Y_arch` tags. Today many popular packages ship musllinux wheels (lab: `numpy-2.5.5-cp313-cp313-musllinux_1_2_x86_64.whl` on python:3.13-alpine), so "Alpine forces compiling everything" is outdated — but any package without a musllinux wheel still builds from source. Other musl differences (DNS, perf): unconfirmed this round.
+- **Sources:** pep-656, lab-host-cpucount.
+
+---
+
+## B. ⚠ items
+
+### Build
+- **BuildKit default:** Engine **23.0.0 (2023-02-01)** — "Set Buildx and BuildKit as the default builder on Linux"; "Alias `docker build` to `docker buildx build`." Docker Desktop: default (version unconfirmed). Windows-container builds fall back to the legacy builder. Capture host 19.03 uses the legacy builder by default. *Sources:* docker-relnotes-23, docker-buildkit.
+- **Cache keys:** COPY/ADD: checksum from file contents/metadata, **mtime excluded** ("If only the mtime… changed, the cache is not invalidated"). RUN: command string only. Build args invalidate. Changing `SOURCE_DATE_EPOCH` invalidates from `WORKDIR` on. Secret values don't participate; secret IDs/mount paths do. *Source:* docker-build-cache-invalidation.
+- **CI cache export/import:** backends `inline`, `registry`, `local`, `gha` (default `docker` driver only with containerd image store), `s3`, `azblob` (experimental, non-default driver). `mode=min` (default: only final-image layers) vs `mode=max` (all intermediate layers; not for inline). `gha`: default scope `buildkit`, each build overwrites unless scopes differ; branch-scoped access; Cache API v2 via `url_v2`. Cache mounts are "cumulative across builds"; whether exported: unconfirmed. *Sources:* docker-cache-backends, docker-cache-gha, docker-cache-optimize.
+- **ADD vs COPY:** COPY for context/stage files; ADD for remote URLs/Git/auto-extracting local tars, with checksum validation. *Sources:* dockerfile-reference, docker-build-best-practices.
+
+### Process / runtime
+- **PID 1 in a PID namespace:** only handled signals delivered to init from inside; from an ancestor namespace too, except SIGKILL/SIGSTOP forced. Orphans reparent to the namespace init (or a `PR_SET_CHILD_SUBREAPER`). If init dies, the kernel SIGKILLs everything in the namespace. *Source:* man-pid-namespaces.
+- **`--init`:** first `docker-init` on PATH (tini); forwards signals, reaps zombies; preferred over a full init system. *Sources:* docker-cli-run, docker-multi-service.
+- **Exit codes:** Docker docs: 125 daemon error, 126 command can't be invoked, 127 command not found; anything else is the command's own code. 137/143/139 = 128 + SIGKILL/SIGTERM/SIGSEGV (convention, observed in lab). Lab: missing cmd → 127 ("executable file not found in $PATH"), non-executable path → 126 ("permission denied"). *Sources:* docker-containers-run, lab-host-exitcodes.
+- **CRLF/shebang (`exec /entrypoint.sh: no such file or directory`):** execve ENOENT covers "script or ELF interpreter does not exist" — `#!/bin/sh\r` names a non-existent interpreter. Lab reproduced exactly this message, **exit 1** (runc 1.1.1). The same message appears for a missing dynamic loader (e.g. glibc binary on Alpine) — follows from the same ENOENT rule, not reproduced. *Sources:* man-execve, lab-host-exitcodes.
+- **`exec format error`:** execve ENOEXEC — "not in a recognized format, is for the wrong architecture…" Typical cause: image/binary for another arch without QEMU/binfmt; also a script lacking a shebang when exec'd directly. *Sources:* man-execve, docker-multi-platform.
+- **HEALTHCHECK defaults:** interval 30 s, timeout 30 s, start-period 0 s, start-interval 5 s, retries 3. *Source:* dockerfile-reference.
+- **live-restore:** off by default; keeps containers running while dockerd is down; patch-release upgrades only; not for Windows containers or Swarm services; 64K log buffer can block logging during long outages; enable with `"live-restore": true` + reload. Capture host: disabled. *Source:* docker-live-restore.
+
+### Logging
+- **json-file:** default driver; `max-size` default -1 (unlimited), `max-file` default 1 and only effective with `max-size` → **no rotation by default**. Docker recommends the `local` driver ("performs log-rotation by default"); json-file stays default for backward compatibility and Kubernetes. *Sources:* docker-logging-configure, docker-logging-json-file.
+
+### Images / storage
+- **OCI image:** index (per-platform list of manifests) → manifest (`schemaVersion: 2`, `mediaType application/vnd.oci.image.manifest.v1+json`, `config` descriptor, `layers` base-first; optional `subject`, `artifactType`, `annotations`) → config (`application/vnd.oci.image.config.v1+json`; arch/os, runtime config incl. Cmd/Entrypoint/Env/ExposedPorts, rootfs diff_ids, history). Layer media types: tar, tar+gzip required; tar+zstd recommended. Spec no longer defines ImageID (formerly config SHA-256). `Healthcheck` is a reserved field. *Sources:* oci-image-spec, oci-image-manifest, oci-image-config.
+- **overlay2:** lowerdir (image) / upperdir (container) / merged; first write copies the **whole file** up; deletes → whiteout / opaque dir; up to 128 lower layers; write-heavy data → volumes. *Sources:* docker-overlay2, kernel-overlayfs.
+- **containerd image store:** default for **fresh installs of Engine 29.0+** (not with `userns-remap`); upgrades keep overlay2 until `features.containerd-snapshotter: true`. Enables local multi-platform images and attestations. *Sources:* docker-containerd-store, docker-relnotes-29.
+- **Multi-arch / buildx:** multi-platform image = list of per-platform manifests; strategies QEMU (slow for compute), multiple native nodes, cross-compilation. Needs an image store that supports manifest lists (containerd store) or a `docker-container` builder + `--push`. *Source:* docker-multi-platform.
+
+### Registry
+- **Docker Hub pull limits (per 6 h):** unauthenticated 100 per IPv4 address or IPv6 /64; Personal 200; Pro/Team/Business unlimited (fair use). Check via HEAD on `ratelimitpreview/test` → `ratelimit-limit`/`ratelimit-remaining`. Exceeded → HTTP 429, "You have reached your pull rate limit." OCI error code `TOOMANYREQUESTS`; `MANIFEST_UNKNOWN` = "manifest unknown to registry". *Sources:* docker-hub-pull-limits, oci-distribution-spec.
+
+### Versions (as of 2026-12-18)
+- Latest Docker Engine: **29.10.2 (2026-12-10)**. 29.0.0 (2025-11-10): containerd store default on fresh installs; experimental nftables; **cgroup v1 deprecated** (support until at least May 2029); Docker Content Trust removed from CLI; daemon min API v1.44 (later lowered to v1.40 in 29.3.0 per release-note page summary — re-check before teaching). *Source:* docker-relnotes-29.
+- Capture host = Docker 19.03.11, API 1.40 — 6+ years behind; label recorded outputs accordingly.
+
+## Lab runs (capture host, 2026-12-18)
+Commands kept minimal: `docker run --rm -m 64m [--cpus 0.5]` on `devcore-*` names; images removed after.
+- PID 1 table and stop timings: see M8.
+- `docker stop` results: `sh -c sleep` 10.72 s/137 · exec `sleep` 10.49 s/137 · `--init sleep` 0.46 s/143 · `--init sh -c sleep` 0.51 s/143 · `bash -c sleep` 10.47 s/137 · python sleep 11.41 s/137.
+- Exit codes: 127, 126, `sh -c nosuchcmd` 127, child SEGV 139, child TERM 143, PID-1 self-SEGV 0, `exit 3` 3, OOM 137 + `OOMKilled=true`, CRLF entrypoint exit 1.
+- CPU counts: see M17. Wheel: see M19.

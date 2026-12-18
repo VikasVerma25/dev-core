@@ -1,0 +1,35 @@
+.df-row {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 0.25rem 0.6rem; align-items: center;
+  padding: 0.4rem 0.5rem; border-radius: var(--r-sm); border-left: 4px solid transparent;
+  transition: background var(--t-med) var(--ease), border-color var(--t-med) var(--ease);
+}
+.df-row + .df-row { margin-top: 0.15rem; }
+.df-row[data-off] code { opacity: 0.4; text-decoration: line-through; }
+.df-row[data-status='hit'] { background: var(--ok-bg); border-left-color: var(--ok); }
+.df-row[data-status='miss'] { background: var(--warn-bg); border-left-color: var(--warn); animation: cascade var(--t-med) var(--ease); }
+.df-status { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 0.2rem 0.75rem; font-size: 0.82rem; }
+.df-row[data-status='hit'] b { color: var(--ok); }
+.df-row[data-status='miss'] b { color: var(--warn); }
+.df-status small { color: var(--ink-2); }
+.df-status .key { font-family: var(--font-mono); }
+.df-move { display: inline-flex; gap: 0.25rem; }
+.clay-btn.tiny { padding: 0.15em 0.5em; font-size: 0.8rem; }
+
+
+.lab-controls { display: flex; flex-direction: column; gap: 0.6rem; }
+.ctl-group { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.ctl-label { font-size: 0.8rem; color: var(--ink-2); }
+
+.hist-row { display: grid; grid-template-columns: 2.5rem 9rem 1fr 6rem; gap: 0.5rem; align-items: center; font-size: 0.82rem; padding: 0.2rem 0; }
+.hist-trigger { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hist-bar { height: 10px; border-radius: 999px; background: var(--primary); min-width: 4px; transition: width var(--t-med) var(--ease); }
+
+.stack { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.layer {
+  display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.35rem 0.6rem;
+  border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); font-size: 0.8rem;
+}
+.layer small { font-family: var(--font-mono); color: var(--ink-2); }
+.layer[data-status='hit'] { border-color: var(--ok); }
+.layer[data-status='miss'] { border-color: var(--warn); background: var(--warn-bg); }
+.lab-warning { margin: 0; padding: 0.6rem 0.8rem; border-radius: var(--r-sm); background: var(--fail-bg); color: var(--fail); font-size: 0.88rem; }

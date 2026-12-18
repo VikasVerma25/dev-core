@@ -1,0 +1,3 @@
+$ docker image ls tally
+IMAGE          ID             DISK USAGE   CONTENT SIZE   EXTRA
+tally:latest   c06819713d0c        207MB         51.3MB        

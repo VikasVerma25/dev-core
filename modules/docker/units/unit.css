@@ -1,0 +1,39 @@
+.bench {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 2rem;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 4rem;
+  align-items: start;
+}
+.bench-instrument { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; padding: 0.5rem; }
+.bench-story { max-width: 42rem; }
+.eyebrow { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--secondary); font-weight: 600; margin: 0 0 0.3rem; }
+.bench-story h1 { font-size: 2rem; }
+.situation { margin: 1rem 0 2rem; }
+.situation p:last-child { margin: 0; }
+.rung { padding: 1.5rem 0; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+.rung h2 { font-size: 1.3rem; }
+.rung-tag { display: inline-block; font-size: 0.75rem; padding: 0.15em 0.55em; border-radius: 999px; background: var(--surface-1); box-shadow: var(--clay-soft); margin-right: 0.4rem; vertical-align: middle; }
+.reveal { padding: 0.8rem 1rem; border-radius: var(--r-md); background: var(--surface-2); border-left: 4px solid var(--primary); }
+.task { padding: 0.8rem 1rem; border-radius: var(--r-md); background: var(--surface-2); }
+.task .done { color: var(--ok); display: block; margin-top: 0.3rem; }
+details { margin: 0.6rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+.interview { padding: 0.6rem 0.9rem; border-radius: var(--r-md); background: var(--canvas); border: 1px solid var(--line); }
+.draft-note { margin-top: 2rem; font-size: 0.8rem; color: var(--ink-2); }
+
+@media (max-width: 1100px) {
+  .bench { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+  .bench-rail .rail { flex-direction: row; overflow-x: auto; position: static; }
+  .bench-instrument { position: sticky; top: 0; z-index: 2; max-height: 55vh; background: var(--bg); order: -1; }
+  .bench-rail { order: -2; }
+}
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+.landscape { border-collapse: collapse; font-size: 0.85rem; min-width: 40rem; }
+.landscape caption { text-align: left; font-weight: 600; padding-bottom: 0.4rem; }
+.landscape th, .landscape td { text-align: left; vertical-align: top; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); }
+.landscape thead th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); }
+.bench-story h3 { margin-top: 1.5rem; }
+pre.code { background: var(--term); color: var(--term-ink); padding: 0.8rem; border-radius: var(--r-md); overflow-x: auto; font-size: 0.82rem; margin: 0.5rem 0; }

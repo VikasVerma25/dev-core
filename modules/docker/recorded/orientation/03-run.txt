@@ -1,0 +1,2 @@
+$ docker run -d --name api -p 8000:8000 tally
+f18b29524ca55efdb963d4380ad914c0e312ae1189a48e1375418b35c85a31ab
