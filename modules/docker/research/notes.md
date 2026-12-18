@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -306,3 +306,14 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
 - Docs (E2): default bridge "cannot refer to each other by name" (--link is legacy); user-defined bridges "provide
   automatic DNS resolution"; "embedded DNS server address is 127.0.0.11"; Compose creates `<project>_default` and
   assigns container IPs "dynamically ... each time a container starts".
+- `lab-dind29-firewall` (unit E3; rules only inside the sandbox's network namespace, all removed and checked after):
+  client is a container on a separate network calling the sandbox's address. `-p 5432:8000` → reachable; nat rule
+  `-A DOCKER ! -i docker0 -p tcp --dport 5432 -j DNAT --to-destination <db-ip>:8000`; FORWARD jumps to DOCKER-USER
+  then DOCKER-FORWARD. `INPUT -p tcp --dport 5432 -j DROP` → still reachable. `DOCKER-USER --dport 5432 -j DROP` →
+  still reachable; `DOCKER-USER -m conntrack --ctorigdstport 5432 --ctdir ORIGINAL -j DROP` → timed out.
+  `-p 127.0.0.1:…` and unpublished → refused from outside.
+- Docs (E3): ports published by Docker "bypass your firewall rules" (install page, ufw/firewalld); packets "diverted
+  before it reaches the INPUT and OUTPUT chains that ufw uses"; DOCKER-USER rules "processed before" Docker's; after
+  DNAT flags "can only match internal IP addresses and ports" → use conntrack; don't modify Docker's rules;
+  `iptables: false` "likely to break container networking"; nftables backend experimental since 29.0.0 and has no
+  DOCKER-USER chain. Not stated: that published traffic traverses FORWARD (inferred from the chain layout; recorded).

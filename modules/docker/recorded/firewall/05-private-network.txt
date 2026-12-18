@@ -1,0 +1,9 @@
+$ docker network create devcore-back
+$ docker run -d --name db --network devcore-back tally   # no -p
+$ # from another machine: wget http://<host-ip>:5432/health
+wget: can't connect to remote host (<host-ip>): Connection refused
+
+$ docker run --rm --network devcore-back alpine:3.21 wget -qO- http://db:8000/health   # the API's view
+{"status":"ok"}
+
+# leftover test rules (should be empty):

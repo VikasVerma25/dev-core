@@ -1,0 +1,7 @@
+$ docker run -d --name db -p 127.0.0.1:5432:8000 tally
+$ # from another machine: wget http://<host-ip>:5432/health
+wget: can't connect to remote host (<host-ip>): Connection refused
+
+$ wget -qO- http://127.0.0.1:5432/health   # on the host itself
+{"status":"ok"}
+
