@@ -45,7 +45,7 @@ export default function BuildSecretsUnit() {
         <div className="situation panel">
           <p>
             Tally's build downloads a private package, so the Dockerfile copies a <code>.env</code> file with an API token and
-            deletes it in the same step "for safety". The image is pushed to a public repository for a customer demo. A week
+            deletes it right after using it, "for safety". The image is pushed to a public repository for a customer demo. A week
             later the token is used from an unknown address. The running container never had the file. The image did.
           </p>
         </div>
