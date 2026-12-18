@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/`, `recorded/crlf/`, `recorded/image-anatomy/`, `recorded/secrets/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/`, `recorded/crlf/`, `recorded/image-anatomy/`, `recorded/secrets/`, `recorded/multi-arch/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -359,3 +359,13 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
   baking them into the image or build cache"; `env=` since Dockerfile v1.10.0; SSH mounts for private git; build check
   SecretsUsedInArgOrEnv. Deleted-file-stays-in-layer: overlay2 whiteouts (see the overlay2 bullet above). Multi-stage
   cache caveat in the interview follow-up is not recorded.
+- `lab-dind29-multi-arch` (unit C4; x86_64, 0 binfmt handlers, none installed on purpose because binfmt_misc is a
+  host-wide kernel setting): alpine:3.21 lists 8 platforms, each with an unknown/unknown attestation entry. `run
+  --platform linux/arm64 alpine uname -m` → `exec /bin/uname: exec format error`, exit 255. arm64 build with RUN →
+  `exec /bin/sh: exec format error`, step exit 255. arm64 COPY-only build succeeds (`linux/arm64`); running it prints
+  the platform-mismatch WARNING then `exec /bin/cat: exec format error` (255). `buildx build --platform
+  linux/amd64,linux/arm64 --push` (COPY-only) → index with both; `run` prints the file (host variant).
+- Docs (C4, docker-multi-platform): Docker "automatically selects the correct variant based on the host's
+  architecture"; QEMU "can be much slower than native builds"; binfmt install command and "registers them with
+  binfmt_misc"; `FROM --platform=$BUILDPLATFORM` + TARGETOS/TARGETARCH for cross-compilation. Not stated in docs:
+  the text "exec format error" (recorded) and what `run --platform` does beyond "Set platform" (recorded).

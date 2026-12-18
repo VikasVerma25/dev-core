@@ -117,7 +117,22 @@ const units: UnitMeta[] = [
     sources: ['docker-build-secrets', 'dockerfile-reference', 'docker-check-secrets-arg-env', 'docker-overlay2', 'lab-dind29-secrets'],
     load: () => import('./units/BuildSecretsUnit'),
   },
-  planned('multi-arch', P.images, 'exec format error', 'Built on an ARM laptop, the deploy fails', ['image-anatomy']),
+  {
+    id: 'multi-arch',
+    part: P.images,
+    title: 'exec format error',
+    situation: 'Built on an ARM laptop, the deploy fails',
+    prereqs: ['image-anatomy'],
+    status: 'draft',
+    ladder: {
+      L1: 'Images hold machine code for one CPU architecture; platforms',
+      L2: 'Multi-platform images; automatic selection; --platform; building amd64 + arm64',
+      L3: 'Build in CI for target platforms; RUN needs to execute target code; emulation, native nodes, cross-compilation',
+      L4: 'Indexes, binfmt_misc, BUILDPLATFORM/TARGETARCH cross-compilation; interview',
+    },
+    sources: ['docker-multi-platform', 'docker-cli-run', 'oci-image-index', 'lab-dind29-multi-arch'],
+    load: () => import('./units/MultiArchUnit'),
+  },
   {
     id: 'pid1-and-signals',
     part: P.lifecycle,

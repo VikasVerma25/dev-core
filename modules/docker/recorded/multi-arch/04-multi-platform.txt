@@ -1,0 +1,10 @@
+$ docker buildx build --platform linux/amd64,linux/arm64 -f Dockerfile.copy -t localhost:5099/tally-multi:1 --push .
+sha256:725e9378d30a…
+$ docker buildx imagetools inspect localhost:5099/tally-multi:1 | grep Platform
+Platform:    linux/amd64
+Platform:    linux/arm64
+Platform:    unknown/unknown
+Platform:    unknown/unknown
+$ docker run --rm localhost:5099/tally-multi:1
+hello from tally
+(exit 0)
