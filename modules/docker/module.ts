@@ -85,7 +85,22 @@ const units: UnitMeta[] = [
     sources: ['docker-build-cache-invalidation', 'docker-build-best-practices', 'docker-cache-backends', 'lab-dind29-build-cache'],
     load: () => import('./units/BuildCacheUnit'),
   },
-  planned('image-anatomy', P.images, 'What is inside an image', 'Production runs a different tally:latest than staging', ['build-cache']),
+  {
+    id: 'image-anatomy',
+    part: P.images,
+    title: 'What is inside an image',
+    situation: 'Production runs a different tally:latest than staging',
+    prereqs: ['build-cache'],
+    status: 'draft',
+    ladder: {
+      L1: 'Layers plus config; which instructions add layers; shared base layers',
+      L2: 'Tags move, digests do not; latest is only the default name',
+      L3: 'Deploy by digest, one tag per build, pin FROM, inspect what runs',
+      L4: 'OCI manifest, index, attestations, saved layout; tag vs image ID vs digest; interview',
+    },
+    sources: ['oci-image-spec', 'oci-image-index', 'oci-image-manifest', 'docker-cli-pull', 'docker-cli-tag', 'docker-attestations', 'lab-dind29-image-anatomy'],
+    load: () => import('./units/ImageAnatomyUnit'),
+  },
   planned('build-secrets', P.images, 'Secrets in images', 'A database password is found in a public image', ['build-cache']),
   planned('multi-arch', P.images, 'exec format error', 'Built on an ARM laptop, the deploy fails', ['image-anatomy']),
   {

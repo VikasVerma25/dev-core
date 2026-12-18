@@ -1,0 +1,5 @@
+$ docker image inspect devcore-anat:v1   (selected fields: .Config.Cmd, .Config.Env, .Config.User, .Architecture, .Os)
+Cmd=["cat","/version.txt"]
+Env=["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","APP_VERSION=v1"]
+User=10001
+Architecture=amd64 Os=linux

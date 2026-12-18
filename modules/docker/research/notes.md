@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/`, `recorded/crlf/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/`, `recorded/crlf/`, `recorded/image-anatomy/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -341,3 +341,12 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
 - Docs (F3, git-gitattributes): `eol=lf` uses "the same line endings in the working directory as in the index";
   `text=auto` lets Git decide; "If the text attribute is unspecified, Git uses the core.autocrlf configuration
   variable". That autocrlf=true is common on Windows is not sourced (softened to "a common setting").
+- `lab-dind29-image-anatomy` (unit C2; throwaway `devcore-registry` on 127.0.0.1:5099, removed with -v): image from
+  alpine:3.21 + ARG/RUN/ENV/USER/CMD → 2 RootFS layers, first identical to alpine's; RUN layer 8.19kB, others 0B.
+  `latest` pushed as v1 (digest 117dacded7ad…) then v2 (1eef12cc307e…); `run :latest` → v2, `run @<first digest>` → v1.
+  Registry object is an OCI index with the amd64 image manifest and an `attestation-manifest` (architecture "unknown").
+  `docker save` → `blobs/`, `index.json`, `manifest.json`, `oci-layout`, 8 blobs.
+- Docs (C2): pull by digest "pin[s]" the version; `:latest` is the default tag; provenance `mode=min` attestations "added
+  to images by default" (docker driver needs the containerd store) and "attach to images as a manifest in the image
+  index"; OCI index "points to specific image manifests"; manifest references config "by digest". Not stated: the
+  attestation's "unknown" platform (recorded) and how the local image ID is computed (left vague in the unit).
