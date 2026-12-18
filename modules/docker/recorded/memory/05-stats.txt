@@ -1,0 +1,3 @@
+$ docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.MemPerc}}' m4   # holds 30 MB
+NAME      MEM USAGE / LIMIT   MEM %
+m4        34.3MiB / 64MiB     53.59%

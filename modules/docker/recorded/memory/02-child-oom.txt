@@ -1,0 +1,12 @@
+$ docker run -d --name m2 -m 64m --memory-swap 64m ... python -c '<main process runs the import in a child process>'
+$ docker logs m2
+loaded 10 MB of the CSV
+loaded 20 MB of the CSV
+loaded 30 MB of the CSV
+loaded 40 MB of the CSV
+loaded 50 MB of the CSV
+import worker ended with return code -9
+$ docker ps --filter name=m2 --format '{{.Names}}  {{.Status}}'
+m2  Up 6 seconds
+$ docker inspect -f 'Running={{.State.Running}} exit={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}}' m2
+Running=true exit=0 OOMKilled=true

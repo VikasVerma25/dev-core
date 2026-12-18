@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -270,3 +270,14 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
   cache 5 × 20 MB; delivery default blocking, non-blocking buffer default 1 MB and drops when full ("Applications are
   likely to fail in unexpected ways when STDERR or STDOUT streams block"). Whether docs state that docker logs ignores
   files inside the container: not stated (recorded instead).
+- `lab-dind29-memory` (unit G1, all under `-m 64m --memory-swap 64m`): import in 10 MiB chunks as PID 1 → logs stop at
+  50 MB, exit 137, OOMKilled=true, nothing logged. Same import in a child process → child return code -9, container
+  still running, exit 0, **OOMKilled=true** (confirms M16 nuance on 29.10.2). `dd` of a 200 MB file → not killed;
+  memory.stat cache 62.8 MB, rss 0.2 MB, usage_in_bytes 65.7 MB (at the limit), docker stats 2.7 MiB. `/proc/meminfo`
+  MemTotal = the host's (~32 GB) while the cgroup limit is 67108864; no `-m` → 9223372036854771712. A process holding
+  30 MiB shows 34.3 MiB in docker stats (~4.3 MiB Python overhead).
+- **Docs, G1:** `--memory-swap` = `--memory` → no swap; unset → as much swap as `--memory` if the host has swap; -1 →
+  unlimited. Without limits "the kernel may need to kill the host system's processes"; don't use `--oom-score-adj` /
+  `--oom-kill-disable` to circumvent; disable only with `-m` (docker-resource-constraints). docker stats subtracts cache
+  (docker-cli-stats). cgroup v2 `memory.max` hard limit, `memory.high` throttle that "never invokes the OOM killer",
+  `memory.events` oom / oom_kill (kernel-cgroup-v2). No Docker page read states that `-m` maps to `memory.max`.
