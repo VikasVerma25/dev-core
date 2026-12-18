@@ -1,0 +1,2 @@
+$ DOCKER_HOST=unix:///nonexistent.sock docker ps
+failed to connect to the docker API at unix:///nonexistent.sock; check if the path is correct and if the daemon is running: dial unix /nonexistent.sock: connect: no such file or directory

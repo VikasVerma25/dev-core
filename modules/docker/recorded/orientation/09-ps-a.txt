@@ -1,0 +1,3 @@
+$ docker ps -a --filter name=api --format table {{.Image}}\t{{.Status}}\t{{.Names}}
+IMAGE     STATUS                                NAMES
+tally     Exited (137) Less than a second ago   api

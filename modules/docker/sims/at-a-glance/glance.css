@@ -1,0 +1,26 @@
+.glance { display: flex; flex-direction: column; gap: 0.8rem; }
+.glance .lab-head { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.glance .lab-head h2 { margin: 0; font-size: 1.1rem; }
+.glance .lab-head .lens { margin-left: auto; }
+.glance .canvas { background: var(--canvas); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.5rem; }
+.glance svg { width: 100%; height: auto; display: block; }
+
+.gl-node rect { fill: var(--surface-1); stroke: var(--line); stroke-width: 1.5; }
+.gl-node .gl-shadow { fill: var(--surface-2); }
+.gl-node[data-kind='store'] rect { rx: 18px; }
+.gl-node[data-kind='machine'] rect { stroke-dasharray: 6 4; }
+.gl-node, .gl-edge { transition: opacity var(--t-med) var(--ease); }
+.gl-node[data-state='hidden'], .gl-edge[data-state='hidden'] { opacity: 0; }
+.gl-node[data-state='seen'], .gl-edge[data-state='seen'] { opacity: 0.45; }
+.gl-node[data-state='on'] rect:last-of-type { stroke: var(--primary); stroke-width: 2.5; fill: var(--surface-2); }
+.gl-label { fill: var(--ink); font-size: 19px; font-weight: 600; }
+.gl-sub { fill: var(--ink-2); font-size: 15px; }
+.gl-edge path { stroke: var(--ink-2); stroke-width: 2; fill: none; }
+.gl-edge[data-state='on'] path { stroke: var(--primary); stroke-width: 2.5; stroke-dasharray: 8 5; animation: flow 0.8s linear infinite; }
+.gl-edge text { fill: var(--ink-2); font-size: 15px; font-family: var(--font-mono); }
+.gl-arrowhead { fill: var(--ink-2); }
+@keyframes flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .gl-edge[data-state='on'] path { animation: none; } }
+
+.gl-caption { margin: 0; min-height: 3.2em; }
+.gl-terms { margin: 0; font-size: 0.85rem; color: var(--ink-2); }

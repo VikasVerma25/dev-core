@@ -1,0 +1,3 @@
+$ docker ps --format table {{.ID}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}\t{{.Names}}
+CONTAINER ID   IMAGE     STATUS         PORTS                    NAMES
+f18b29524ca5   tally     Up 2 seconds   0.0.0.0:8000->8000/tcp   api

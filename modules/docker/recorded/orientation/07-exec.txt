@@ -1,0 +1,7 @@
+$ docker exec api ls /app
+Dockerfile
+Dockerfile.cleanup
+Dockerfile.naive
+Dockerfile.ordered
+app.py
+requirements.txt

@@ -1,0 +1,16 @@
+.hostmap { margin: 1.5rem 0; padding: 1rem; background: var(--canvas); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.hostmap svg { width: 100%; height: auto; display: block; }
+.hm-host { fill: var(--surface-2); stroke: var(--line); stroke-width: 2; }
+.hm-caption { fill: var(--ink-2); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
+.hm-flow { stroke: var(--ink-2); stroke-width: 2; stroke-dasharray: 6 5; }
+.hm-spot rect { fill: var(--surface-1); stroke: var(--line); stroke-width: 1.5; transition: fill var(--t-fast) var(--ease), stroke var(--t-fast) var(--ease); }
+.hm-spot[data-status='draft'] rect { stroke: var(--primary); stroke-width: 2.5; }
+.hm-spot[data-status='planned'] rect { stroke-dasharray: 5 4; }
+.hm-spot:hover rect, .hm-spot:focus-visible rect { fill: var(--surface-2); stroke: var(--primary); }
+.hm-spot:focus-visible { outline: none; }
+.hm-spot:focus-visible rect { stroke-width: 4; }
+.hm-label { fill: var(--ink); font-size: 15px; font-weight: 600; }
+.hm-sub { fill: var(--ink-2); font-size: 12px; }
+.hostmap figcaption { display: flex; gap: 1rem; align-items: center; font-size: 0.85rem; color: var(--ink-2); margin-top: 0.5rem; flex-wrap: wrap; }
+.hm-key::before { content: ''; display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 0.35rem; vertical-align: middle; border: 2px solid var(--primary); }
+.hm-key.planned::before { border: 2px dashed var(--line); }

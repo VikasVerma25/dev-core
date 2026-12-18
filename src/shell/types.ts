@@ -1,0 +1,36 @@
+import type { ComponentType } from 'react'
+
+export interface GlossaryEntry {
+  term: string
+  short: string // one line, no undefined jargon
+  explain: string // 2–4 plain sentences
+  why: string // the problem this concept exists to solve
+  notToConfuse?: string
+  unit?: string // unit id that teaches it in depth
+  sources: string[] // ids from the module's sources.yaml
+}
+
+export type Ladder = Record<'L1' | 'L2' | 'L3' | 'L4', string>
+
+export interface UnitMeta {
+  id: string
+  title: string
+  situation: string // the problem the unit opens with
+  part: string
+  prereqs: string[]
+  status: 'planned' | 'draft' | 'reviewed'
+  ladder?: Ladder // required once status is not 'planned'
+  sources?: string[]
+  load?: () => Promise<{ default: ComponentType }>
+}
+
+export interface ModuleMeta {
+  id: string
+  title: string
+  track: string
+  tagline: string
+  parts: string[]
+  units: UnitMeta[]
+  glossary: Record<string, GlossaryEntry>
+  Map?: ComponentType<{ units: UnitMeta[] }>
+}

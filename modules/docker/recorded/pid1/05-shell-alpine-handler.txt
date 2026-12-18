@@ -1,0 +1,10 @@
+$ docker run -d --name 05-shell-alpine-handler python:3.12-alpine sh -c python -c 'import signal, sys, time def bye(*_): print("SIGTERM received, finishing work", flush=True); sys.exit(0) signal.signal(signal.SIGTERM, bye); print("ready", flush=True); time.sleep(600)' 
+PID 1 inside the container: python -c import signal, sys, time
+def bye(*_):
+    print("SIGTERM received, finishing work", flush=True); sys.exit(0)
+signal.signal(signal.SIGTERM, bye); print("ready", flush=True); time.sleep(600) 
+$ docker stop 05-shell-alpine-handler   # took 0 s
+exit code: 0
+logs:
+  ready
+  SIGTERM received, finishing work
