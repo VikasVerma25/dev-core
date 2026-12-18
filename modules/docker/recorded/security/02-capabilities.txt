@@ -1,0 +1,12 @@
+$ docker run --rm alpine:3.21 sh -c 'grep -E "^Cap(Eff|Bnd)" /proc/self/status'
+CapEff:	00000000a80425fb
+CapBnd:	00000000a80425fb
+(exit 0)
+$ docker run --rm --cap-drop ALL alpine:3.21 sh -c 'grep -E "^Cap(Eff|Bnd)" /proc/self/status'
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+(exit 0)
+$ docker run --rm --privileged alpine:3.21 sh -c 'grep -E "^Cap(Eff|Bnd)" /proc/self/status'
+CapEff:	0000003fffffffff
+CapBnd:	0000003fffffffff
+(exit 0)

@@ -156,6 +156,15 @@ export const glossary = {
     unit: 'data-persistence',
     sources: ['docker-storage-overview'],
   },
+  capability: {
+    term: 'Capability',
+    short: 'One slice of root\'s power in Linux, such as mounting filesystems (SYS_ADMIN) or binding low ports (NET_BIND_SERVICE).',
+    explain:
+      'Linux splits what root may do into about 40 capabilities. Docker starts containers with 14 of them; --cap-drop and --cap-add change the set, and --privileged grants all.',
+    why: 'A process can keep only the powers it needs, so a compromise gains less.',
+    unit: 'container-security',
+    sources: ['docker-engine-run', 'man-capabilities'],
+  },
   entrypoint: {
     term: 'Entrypoint',
     short: 'The program a container runs as its main process (PID 1), set by ENTRYPOINT in the Dockerfile.',

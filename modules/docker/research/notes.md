@@ -6,7 +6,7 @@ every lab claim names its source id, and the id says which environment it came f
 | Env | Source ids | Engine | Details | Used for |
 |---|---|---|---|---|
 | **Host engine** | `lab-host-*` | Docker **19.03.11** / API 1.40, legacy builder | runc 1.1.1, containerd 1.6.4, kernel 5.15, **cgroup v1**, overlay2, json-file, live-restore off | D0 research only: early PID 1 / stop timings, exit codes, OOM, CPU counts (this file's "Lab" lines unless marked otherwise) |
-| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/`, `recorded/crlf/`, `recorded/image-anatomy/`, `recorded/secrets/`, `recorded/multi-arch/` (each has its own `env.txt` or capture script) |
+| **Sandbox** | `lab-dind29-*` | Docker **29.10.2**, buildx 0.39.1, BuildKit | `docker:29-dind` container `devcore-dind` (4 GB, 2 CPUs), containerd snapshotter, kernel 5.15 (shared), **cgroup v1** | Everything shown to learners: `recorded/orientation/`, `recorded/build-cache/`, `recorded/pid1/`, `recorded/process/`, `recorded/run-trace/`, `recorded/restarts/`, `recorded/logs/`, `recorded/memory/`, `recorded/cpu/`, `recorded/ports/`, `recorded/dns/`, `recorded/firewall/`, `recorded/storage/`, `recorded/permissions/`, `recorded/crlf/`, `recorded/image-anatomy/`, `recorded/secrets/`, `recorded/multi-arch/`, `recorded/security/` (each has its own `env.txt` or capture script) |
 
 Units show only `lab-dind29-*` recordings. A `lab-host-*` result is used in a unit only if a 29.10.2 run agreed with it,
 or it is labelled "Docker 19.03".
@@ -369,3 +369,13 @@ Outputs, capture scripts and `env.txt` are in `modules/docker/recorded/`.
   architecture"; QEMU "can be much slower than native builds"; binfmt install command and "registers them with
   binfmt_misc"; `FROM --platform=$BUILDPLATFORM` + TARGETOS/TARGETARCH for cross-compilation. Not stated in docs:
   the text "exec format error" (recorded) and what `run --platform` does beyond "Set platform" (recorded).
+- `lab-dind29-security` (unit H1; the socket is the sandbox's own daemon): container with docker.sock (+ CLI binary)
+  lists containers, starts `-v /:/host` and reads `/work/marker.txt`, stops another container; with the socket `:ro`
+  it still stops it. CapEff default `00000000a80425fb` (decodes to the 14 documented defaults), `--cap-drop ALL` 0,
+  `--privileged` `3fffffffff`. Default root: `mount: permission denied`, `ip link add` → Operation not permitted;
+  privileged can mount tmpfs. Hardened (`--user 10001 --cap-drop ALL --read-only --tmpfs /tmp --security-opt
+  no-new-privileges`) runs; `/tmp` writable; `touch /etc/x` → Read-only file system. SecurityOptions: apparmor, seccomp.
+- Docs (H1): default capability table (14 names); `--privileged` "gives all capabilities" and access to all devices;
+  seccomp default "disables around 44 system calls out of 300+"; "only trusted users should be allowed to control your
+  Docker daemon"; docker group grants root-level privileges (docker-linux-postinstall). Not found in docs read: the
+  socket-mount risk by name and `:ro` behaviour (both recorded).

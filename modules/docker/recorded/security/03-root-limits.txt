@@ -1,0 +1,10 @@
+$ docker run --rm alpine:3.21 sh -c 'id -u; mount -t tmpfs none /mnt'
+0
+mount: permission denied (are you root?)
+(exit 1)
+$ docker run --rm alpine:3.21 sh -c 'ip link add dummy0 type dummy'
+ip: RTNETLINK answers: Operation not permitted
+(exit 2)
+$ docker run --rm --privileged alpine:3.21 sh -c 'mount -t tmpfs none /mnt && echo mounted'
+mounted
+(exit 0)
