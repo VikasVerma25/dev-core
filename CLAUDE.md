@@ -40,7 +40,8 @@ the tokens live in `src/index.css`.
   Icons are inline SVG, never emoji.
 - **Units** use the `.bench` workspace (rail, story, instrument); a unit may set `canvas` to override the module default.
   Provenance is a border style: Recorded solid, Simulated dashed, Illustrative dotted.
-- **Accessibility:** keyboard operable, visible focus, text contrast ≥ 4.5:1, reduced-motion end states. Show new
+- **Accessibility:** keyboard operable, visible focus, text contrast ≥ 4.5:1, reduced-motion end states, 44 px touch
+  targets on coarse pointers, no state by colour alone, no layout jumps on selection. Show new
   primitives in the design lab (`#/lab/design`).
 
 ## Code conventions

@@ -21,7 +21,7 @@
 .ticks4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .ticks4 > div { display: flex; flex-direction: column; gap: 6px; }
 .ticks4 span { height: 4px; border-radius: 2px; background: var(--ln2); }
-.ticks4 code { font: 400 11px/1 var(--font-mono); color: var(--ink3); }
+.ticks4 code { font: 400 12px/1 var(--font-mono); color: var(--ink3); }
 .ticks4 [data-state='proved'] span { background: var(--hit); }
 .ticks4 [data-state='proved'] code { color: var(--hit); }
 .ticks4 [data-state='next'] span { background: var(--acc); }
@@ -33,7 +33,7 @@
 .sec-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
 .sec-head h2, .home-grid h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
 .sec-head .sub { color: var(--ink2); font-size: 14px; }
-.legend { margin-left: auto; display: flex; gap: 18px; font: 400 11px var(--font-mono); color: var(--ink3); }
+.legend { margin-left: auto; display: flex; gap: 18px; font: 400 12px var(--font-mono); color: var(--ink3); }
 
 .land { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--ln); border-radius: var(--r-canvas); background-color: var(--s1); background-image: radial-gradient(var(--ln2) 1px, transparent 1px); background-size: 22px 22px; overflow: hidden; }
 .land-edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -41,21 +41,21 @@
 .land-edges path[data-live] { stroke: var(--acc); stroke-width: 1.5; stroke-dasharray: none; }
 .land-col { position: relative; display: flex; flex-direction: column; min-height: 400px; }
 .land-col + .land-col { border-left: 1px solid var(--ln); }
-.land-col h3 { margin: 0; padding: 10px 16px; font: 400 11px/1.5 var(--font-mono); color: var(--ink3); border-bottom: 1px solid var(--ln); background: var(--s1); letter-spacing: 0; }
+.land-col h3 { margin: 0; padding: 10px 16px; font: 400 12px/1.5 var(--font-mono); color: var(--ink3); border-bottom: 1px solid var(--ln); background: var(--s1); letter-spacing: 0; }
 .land-col ul { list-style: none; margin: 0; padding: 24px 16px; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 36px; }
 .node { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px dashed var(--ln2); border-radius: 8px; background: var(--bg); color: var(--ink); text-decoration: none; }
 .node:hover { border-color: var(--ink3); }
 .node-name { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .node-name .sq { background: var(--node); margin: 0; }
-.node-meta { font: 400 11px/1.4 var(--font-mono); color: var(--ink3); }
+.node-meta { font: 400 12px/1.4 var(--font-mono); color: var(--ink3); }
 .node[data-live] { border: 1.5px solid var(--node); border-radius: var(--r-canvas); padding: 16px 18px; gap: 10px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--node) 10%, transparent); }
 .node-top { display: flex; align-items: center; gap: 8px; }
 .node-top .display { font-size: 34px; line-height: 1; }
-.node-top code { margin-left: auto; font: 400 11px var(--font-mono); color: var(--node); }
+.node-top code { margin-left: auto; font: 400 12px var(--font-mono); color: var(--node); }
 .strip { display: flex; gap: 2px; }
 .strip span { flex: 1; height: 14px; border-radius: 1px; background: var(--s3); }
 .strip [data-state='proved'] { background: var(--hit); }
-.strip [data-state='wip'] { background: var(--acc); }
+.strip [data-state='wip'] { background: linear-gradient(to top, var(--acc) 50%, var(--s3) 50%); } /* half-filled: shape, not only colour */
 .node[data-live] .node-meta { color: var(--ink2); }
 
 .home-grid { display: flex; gap: 48px; flex-wrap: wrap; }
@@ -63,7 +63,7 @@
 .table-scroll { overflow-x: auto; }
 .ledger { width: 100%; font-size: 14px; border-collapse: collapse; }
 .ledger th, .ledger td { border-bottom: 1px solid var(--ln); padding: 12px 16px 12px 0; text-align: left; font-weight: 400; vertical-align: middle; }
-.ledger thead th { font: 400 11px var(--font-mono); color: var(--ink3); }
+.ledger thead th { font: 400 12px var(--font-mono); color: var(--ink3); }
 .ledger tbody th { font-weight: 500; }
 .ledger td { font-family: var(--font-mono); color: var(--ink2); }
 .ledger .r { text-align: right; }

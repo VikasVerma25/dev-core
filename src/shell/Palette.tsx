@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useLastVisit } from '../engine/visits'
 import { MODULES } from '../modules'
 import './palette.css'
 
@@ -14,7 +15,8 @@ const ITEMS: Item[] = MODULES.flatMap((m) => [
 ])
 
 // Mounted only while open, so it always starts empty with the input focused.
-export function Palette({ onClose }: { onClose: () => void }) {
+export function Palette({ onClose }: { onClose: (restoreFocus?: boolean) => void }) {
+  const visit = useLastVisit()
   const [q, setQ] = useState('')
   const [sel, setSel] = useState(0)
   const list = useId()
@@ -22,17 +24,22 @@ export function Palette({ onClose }: { onClose: () => void }) {
 
   const results = useMemo(() => {
     const t = q.trim().toLowerCase()
-    if (!t) return ITEMS.filter((i) => i.kind === 'Page').slice(0, 30)
+    if (!t) {
+      // Empty query: the unit you were last on first, then pages and units.
+      const rest = ITEMS.filter((i) => i.kind !== 'Term')
+      const last = visit && rest.find((i) => i.key === `${visit.module}/${visit.unit}`)
+      return (last ? [{ ...last, hint: `Last visited · ${last.hint}` }, ...rest.filter((i) => i !== last)] : rest).slice(0, 30)
+    }
     const score = (i: Item) => (i.title.toLowerCase().startsWith(t) ? 0 : i.title.toLowerCase().includes(t) ? 1 : 2)
     return ITEMS.filter((i) => i.haystack.toLowerCase().includes(t)).sort((a, b) => score(a) - score(b)).slice(0, 30)
-  }, [q])
+  }, [q, visit])
 
   useEffect(() => { input.current?.focus() }, [])
   useEffect(() => { document.getElementById(`${list}-${sel}`)?.scrollIntoView({ block: 'nearest' }) }, [sel, list])
 
-  const go = (i: Item | undefined) => { if (i) { location.hash = i.href.slice(1); onClose() } }
+  const go = (i: Item | undefined) => { if (i) { location.hash = i.href.slice(1); onClose(false) } }
   const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') { e.preventDefault(); onClose() }
+    if (e.key === 'Escape') { e.preventDefault(); onClose(true) }
     else if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(results.length - 1, s + 1)) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setSel((s) => Math.max(0, s - 1)) }
     else if (e.key === 'Enter') { e.preventDefault(); go(results[sel]) }
@@ -40,10 +47,10 @@ export function Palette({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="palette-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="palette-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(true) }}>
       <div className="palette" role="dialog" aria-modal="true" aria-label="Search units, terms and pages" onKeyDown={onKey}>
         <input
-          ref={input} type="text" role="combobox" aria-expanded="true" aria-controls={list} aria-autocomplete="list"
+          ref={input} type="text" role="combobox" aria-expanded={results.length > 0} aria-controls={list} aria-autocomplete="list"
           aria-activedescendant={results[sel] ? `${list}-${sel}` : undefined} placeholder="Jump to a unit, term or error…"
           value={q} onChange={(e) => { setQ(e.target.value); setSel(0) }}
         />
@@ -55,6 +62,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
             </li>
           ))}
         </ul>
+        <p className="sr-only" role="status">{results.length ? `${results.length} results` : ''}</p>
         {results.length === 0 && <p className="palette-empty" role="status">Nothing matches “{q}”.</p>}
         <p className="palette-foot" aria-hidden="true"><kbd>↑↓</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> close</p>
       </div>

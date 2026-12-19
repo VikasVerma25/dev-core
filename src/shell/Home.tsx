@@ -39,7 +39,7 @@ export default function Home() {
         </div>
         {target && (
           <a className="resume" href={`#/${target.mod.id}/${target.unit.id}`} style={{ '--acc': accent(target.mod) } as CSSProperties}
-            aria-label={`${fresh ? 'Start with' : 'Resume'}: ${target.unit.title}${target.rung ? `, level ${target.rung}` : ''}`}>
+            aria-label={`${fresh ? 'Start with' : 'Resume'}: ${target.unit.title}${target.rung ? `, level ${target.rung}` : ''}. ${target.unit.situation}`}>
             <div className="resume-head">
               <p className="mono-line"><span className="sq" />{target.mod.title} / {target.unit.part}{target.at && <span className="when">{relTime(target.at)}</span>}</p>
               <span className="display resume-title">{fresh ? <>Start with <i>{target.unit.title}</i></> : target.unit.title}</span>
@@ -144,6 +144,8 @@ function Landscape() {
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(c)
+    els.current.forEach((el) => ro.observe(el)) // a node can grow without the canvas resizing
+    document.fonts?.ready.then(measure) // webfonts swap in after first paint and move the nodes
     return () => ro.disconnect()
   }, [])
 

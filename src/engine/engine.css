@@ -1,6 +1,6 @@
 /* Engine blocks: shared by every unit and instrument. Clay only on controls; everything else is flat. */
 input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color: var(--acc); }
-kbd { font: 400 11px var(--font-mono); color: var(--ink3); }
+kbd { font: 400 12px var(--font-mono); color: var(--ink3); }
 
 /* Terms: dotted underline + popover-style card */
 .term-word { font: inherit; color: inherit; background: none; border: 0; padding: 0; border-bottom: 1.5px dotted var(--acc); cursor: help; }
@@ -11,7 +11,7 @@ kbd { font: 400 11px var(--font-mono); color: var(--ink3); }
 .term-def[hidden] { display: none; }
 .term-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
 .term-head b { font-size: 14px; color: var(--ink); }
-.term-label { font: 400 11px var(--font-mono); color: var(--ink3); }
+.term-label { font: 400 12px var(--font-mono); color: var(--ink3); }
 .term-def .term-short { display: block; color: var(--ink); }
 .term-def .term-expl { display: block; margin-top: 4px; }
 .term-nc { display: block; margin-top: 6px; }
@@ -25,7 +25,7 @@ kbd { font: 400 11px var(--font-mono); color: var(--ink3); }
 
 /* Rung rail */
 .rail-wrap { display: flex; flex-direction: column; gap: 24px; min-height: 100%; font-size: 13px; }
-.rail-label { margin: 0 0 6px; padding: 0 8px; font: 400 11px/1.4 var(--font-mono); color: var(--ink3); text-transform: uppercase; }
+.rail-label { margin: 0 0 6px; padding: 0 8px; font: 400 12px/1.4 var(--font-mono); color: var(--ink3); text-transform: uppercase; }
 .rail-units, .rail, .rail-foot { display: flex; flex-direction: column; gap: 2px; }
 .rail-units a { padding: 7px 8px; border-radius: 6px; color: var(--ink2); text-decoration: none; line-height: 1.35; }
 .rail-units a:hover, .rail-foot a:hover { background: var(--s2); color: var(--ink); }
@@ -48,7 +48,7 @@ kbd { font: 400 11px var(--font-mono); color: var(--ink3); }
 /* Predict: commit slip */
 .predict { border: 1px dashed var(--ln2); border-radius: 8px; padding: 12px 14px 14px; margin: 16px 0; background: none; min-width: 0; }
 .predict legend, .check legend { font-size: 14px; font-weight: 500; }
-.predict-tag, .check-tag { display: block; margin-bottom: 6px; font: 400 11px/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.predict-tag, .check-tag { display: block; margin-bottom: 6px; font: 400 12px/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
 .predict-tag { color: var(--acc); }
 .predict:disabled .predict-tag::after { content: ' · committed, locked'; color: var(--ink3); }
 .predict-opt { display: flex; gap: 0.6rem; align-items: center; padding: 6px 8px; border-radius: 6px; font-size: 13.5px; }
@@ -63,6 +63,10 @@ kbd { font: 400 11px var(--font-mono); color: var(--ink3); }
 .check-tag::after { content: ' · proves L' counter(rung); }
 .predict-opt[data-state='right'] { background: var(--hit-bg); }
 .predict-opt[data-state='wrong'] { background: var(--miss-bg); }
+/* Not colour alone: a mark on the picked option */
+.check .predict-opt[data-state]::after { margin-left: auto; font: 500 12px var(--font-mono); }
+.check .predict-opt[data-state='right']::after { content: '✓ right'; color: var(--hit); }
+.check .predict-opt[data-state='wrong']::after { content: '✗ not quite'; color: var(--miss); }
 .check-why { margin: 8px 0 0; padding: 10px 12px; border-radius: 6px; background: var(--miss-bg); font-size: 13px; }
 .check-why b { color: var(--miss); }
 .check-why[data-ok] { background: var(--hit-bg); }
@@ -75,7 +79,7 @@ kbd { font: 400 11px var(--font-mono); color: var(--ink3); }
 .recorded, .anatomy { --rec: #7CC0F5; margin: 16px 0; border-radius: 8px; overflow: hidden; background: var(--term); color: var(--term-ink); border: 1px solid var(--term-line); }
 :is(.recorded, .anatomy) :is(b, code, label, p, span) { color: inherit; }
 .recorded figcaption, .anatomy figcaption { display: flex; flex-wrap: wrap; gap: 0.4rem 0.75rem; align-items: center; padding: 8px 12px; font-size: 12.5px; border-bottom: 1px solid var(--term-line); }
-.recorded figcaption small { margin-left: auto; font: 400 11px var(--font-mono); color: var(--term-dim); }
+.recorded figcaption small { margin-left: auto; font: 400 12px var(--font-mono); color: var(--term-dim); }
 .recorded .badge.recorded { color: var(--rec); }
 .recorded pre { margin: 0; padding: 12px; overflow: auto; font-size: 12px; line-height: 1.6; white-space: pre; }
 .anatomy-cmd { padding: 12px; font-family: var(--font-mono); font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
@@ -99,7 +103,7 @@ kbd { font: 400 11px var(--font-mono); color: var(--ink3); }
 .lab { display: flex; flex-direction: column; gap: 0; position: relative; min-height: 100%; }
 .panel.lab, .panel.glance { background: none; border: 0; border-radius: 0; padding: 0; }
 .lab-head, .glance .lab-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--ln); }
-.lab-head::before { content: 'LAB'; font: 400 11px var(--font-mono); padding: 3px 7px; border-radius: 4px; background: var(--acc-bg); color: var(--acc); }
+.lab-head::before { content: 'LAB'; font: 400 12px var(--font-mono); padding: 3px 7px; border-radius: 4px; background: var(--acc-bg); color: var(--acc); }
 [data-canvas='trace'] .lab-head::before { content: 'TRACE'; }
 [data-canvas='notebook'] .lab-head::before { content: 'NOTEBOOK'; }
 [data-canvas='terminal'] .lab-head::before { content: 'TERMINAL'; }
@@ -113,7 +117,7 @@ kbd { font: 400 11px var(--font-mono); color: var(--ink3); }
 [data-canvas='terminal'] .lab-body { background: var(--term); color: var(--term-ink); }
 [data-canvas='notebook'] .lab-body { background: var(--s1); border-left: 2px solid var(--ln2); margin-left: 12px; }
 .canvas { background: var(--bg); border: 1px solid var(--ln); border-radius: var(--r-canvas); padding: 12px; }
-.file-title { font: 400 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink3); margin-bottom: 8px; }
+.file-title { font: 400 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink3); margin-bottom: 8px; }
 .sim-limits { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--ln); font-size: 13px; color: var(--ink2); }
 .sim-limits summary { font: 400 12px var(--font-mono); font-weight: 400; color: var(--ink2); }
 .sim-limits ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
