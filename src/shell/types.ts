@@ -41,6 +41,7 @@ export interface ModuleMeta {
   units: UnitMeta[]
   glossary: Record<string, GlossaryEntry>
   Map?: ComponentType<{ units: UnitMeta[] }>
+  Hero?: ComponentType // decorative art in the overview header, part of the module's theme
   theme?: ModuleTheme
   pages?: { id: string; title: string; count?: number; load: () => Promise<{ default: ComponentType }> }[] // module-level pages (drill, field guide)
 }

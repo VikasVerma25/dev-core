@@ -40,6 +40,7 @@ export default function ModuleHome({ mod }: { mod: ModuleMeta }) {
             </a>
           )}
         </div>
+        {mod.Hero && <mod.Hero />}
         <dl className="mod-stats">
           {stats.map(([n, label]) => (
             <div key={label}><dd className="display">{n}</dd><dt>{label}</dt></div>

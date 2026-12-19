@@ -108,6 +108,7 @@ export function StopLab({ config, onConfig, locked, lens, onLens }: {
 
         {done && (
           <div className="stop-result" data-ok={out.graceful || undefined} role="status">
+            <i className="ct-glyph" aria-hidden="true" />
             <span><b>{out.seconds} s</b> to stop</span>
             <span>exit code <b>{out.exitCode}</b></span>
             <span>{out.graceful ? 'Shutdown code ran' : 'Shutdown code never ran'}</span>

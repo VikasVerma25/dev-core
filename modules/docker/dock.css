@@ -1,0 +1,49 @@
+/* Docker theme "The Dock": shipping containers. Decorative; every motion ends at rest under reduced motion. */
+
+/* Whale carrying a stack of containers (module overview header) */
+.dk-scene { position: relative; width: 290px; height: 190px; overflow: hidden; pointer-events: none; flex: none; animation: dk-bob 6s ease-in-out infinite alternate; }
+.ct .ft { fill: var(--c); }
+.ct .tp { fill: color-mix(in srgb, var(--c), #fff 30%); }
+.ct .sd { fill: color-mix(in srgb, var(--c), #000 30%); }
+.ct { animation: dk-dock 700ms var(--ease) both; animation-delay: calc(var(--i) * 110ms); }
+
+/* Whale carrying the pile */
+.dk-whale { position: absolute; left: 4px; top: 0; width: 280px; height: 170px; overflow: visible; }
+.dk-whale .wh-body { fill: color-mix(in srgb, var(--acc) 62%, var(--bg)); stroke: var(--acc); stroke-width: 1.5; stroke-linejoin: round; }
+.dk-whale .wh-belly { fill: color-mix(in srgb, var(--acc) 16%, #fff); }
+.dk-whale .wh-rib { stroke: var(--acc); stroke-width: 1.4; stroke-linecap: round; opacity: 0.55; }
+.dk-whale .wh-fin { fill: color-mix(in srgb, var(--acc) 78%, var(--bg)); stroke: var(--acc); stroke-width: 1.2; stroke-linejoin: round; }
+.dk-whale .wh-smile { stroke: var(--on-acc); stroke-width: 1.4; stroke-linecap: round; opacity: 0.7; }
+.dk-whale .wh-eye { fill: var(--on-acc); }
+.dk-whale .wh-foam { fill: color-mix(in srgb, var(--acc) 10%, #fff); stroke: var(--acc); stroke-width: 1.2; }
+@keyframes dk-bob { from { translate: 0 -3px; } to { translate: 0 3px; } }
+
+@keyframes dk-dock { from { translate: 0 -110px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+
+/* Route as a container-train rail: ribbed track instead of a hairline, stations dock in */
+[data-module='docker'] .st-rail::before { height: 6px; top: 3px; border-radius: 1px; background: repeating-linear-gradient(90deg, var(--ln2) 0 2px, transparent 2px 6px); }
+[data-module='docker'] .station[data-state='done'] .st-rail::before { background: repeating-linear-gradient(90deg, var(--hit) 0 2px, transparent 2px 6px); }
+[data-module='docker'] .st-needs { letter-spacing: 0.06em; text-transform: uppercase; }
+[data-module='docker'] .station { animation: dk-station 480ms var(--ease) both; }
+[data-module='docker'] .station:nth-child(5n + 2) { animation-delay: 60ms; }
+[data-module='docker'] .station:nth-child(5n + 3) { animation-delay: 120ms; }
+[data-module='docker'] .station:nth-child(5n + 4) { animation-delay: 180ms; }
+[data-module='docker'] .station:nth-child(5n) { animation-delay: 240ms; }
+@keyframes dk-station { from { translate: 0 -12px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+
+/* In-unit motion. End states live in the base rules, so reduced motion simply shows them. */
+/* Build cache: image layers stack in one by one as the build reaches them; rebuilt ones are ribbed like fresh steel */
+[data-module='docker'] .layer { position: relative; animation: dk-station var(--t-step) var(--ease) both; }
+[data-module='docker'] .layer[data-status='miss'] { background-image: repeating-linear-gradient(90deg, transparent 0 5px, rgb(255 255 255 / 0.05) 5px 7px); }
+/* Stop timeline: marks are tiny ribbed containers; the result shows one lifting away (clean stop) or jolting (killed) */
+[data-module='docker'] .tl-mark { width: 20px; height: 13px; margin-left: -10px; top: 7px; border-radius: 3px; background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.22) 0 1.5px, transparent 1.5px 5px); animation: dk-station var(--t-reveal) var(--ease) both; }
+[data-module='docker'] .ct-glyph { width: 26px; height: 16px; border-radius: 3px; background: currentColor; align-self: center; background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.25) 0 2px, transparent 2px 6px); background-blend-mode: multiply; }
+[data-module='docker'] .stop-result[data-ok] .ct-glyph { translate: 0 -4px; opacity: 0.45; animation: dk-lift 900ms var(--ease) both; }
+[data-module='docker'] .stop-result:not([data-ok]) .ct-glyph { animation: dk-jolt 420ms linear both; }
+@keyframes dk-lift { from { translate: 0 0; opacity: 1; } }
+@keyframes dk-jolt { 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+
+@media (max-width: 1100px) { .dk-scene { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .dk-scene, .ct, [data-module='docker'] .layer, [data-module='docker'] .tl-mark, [data-module='docker'] .ct-glyph, [data-module='docker'] .station { animation: none; }
+}

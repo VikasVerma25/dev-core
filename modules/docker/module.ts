@@ -1,5 +1,6 @@
 import type { ModuleMeta, UnitMeta } from '../../src/shell/types'
 import { GUIDE } from './fieldguide'
+import { DockHero } from './DockHero'
 import { glossary } from './glossary'
 import { HostMap } from './HostMap'
 
@@ -420,6 +421,7 @@ export const docker: ModuleMeta = {
     canvas: 'lab',
   },
   Map: HostMap,
+  Hero: DockHero,
   pages: [
     { id: 'drill', title: 'Interview drill', load: () => import('./DrillPage') },
     { id: 'field-guide', title: 'Field guide', count: GUIDE.length, load: () => import('./FieldGuidePage') },
