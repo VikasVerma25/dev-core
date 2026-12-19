@@ -33,6 +33,8 @@ export function Shell() {
 
   const [theme] = useTheme()
   const [searching, setSearching] = useState(false)
+  const [labMin, setLabMin] = useState(() => localStorage.getItem('labMin') === '1')
+  const toggleLab = () => setLabMin((v) => { localStorage.setItem('labMin', v ? '0' : '1'); return !v })
   const trigger = useRef<HTMLButtonElement>(null)
   // Esc returns focus to the Search button; picking a result moves it to the new page instead.
   const closeSearch = (restore = true) => {
@@ -85,13 +87,13 @@ export function Shell() {
   else page = <NotFound onSearch={() => setSearching(true)} />
 
   return (
-    <div className="app" data-module={mod?.id} data-canvas={unit?.canvas ?? t?.canvas} style={accent as CSSProperties | undefined}>
+    <div className="app" data-module={mod?.id} data-canvas={unit?.canvas ?? t?.canvas} data-lab={labMin ? 'min' : undefined} style={accent as CSSProperties | undefined}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>
         Skip to content
       </a>
-      <Topbar mod={mod} unit={unit} b={b} onSearch={() => setSearching(true)} trigger={trigger} />
+      <Topbar mod={mod} unit={unit} b={b} lab={{ min: labMin, toggle: toggleLab }} onSearch={() => setSearching(true)} trigger={trigger} />
       {searching && <Palette onClose={closeSearch} />}
-      <main id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1} onClick={(e) => { if (labMin && (e.target as Element).closest('.bench-instrument')) toggleLab() }}>
         <ErrorBoundary key={`${a}/${b}`}>
           <Suspense fallback={<Loading />}>{page}</Suspense>
         </ErrorBoundary>
@@ -185,7 +187,7 @@ const Mark = () => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3" /><path d="M6 13l3-6 2 4 1.5-2L14 13" /></svg>
 )
 
-function Topbar({ mod, unit, b, onSearch, trigger }: { mod?: ModuleMeta; unit?: UnitMeta; b?: string; onSearch: () => void; trigger: RefObject<HTMLButtonElement | null> }) {
+function Topbar({ mod, unit, b, lab, onSearch, trigger }: { mod?: ModuleMeta; unit?: UnitMeta; b?: string; lab: { min: boolean; toggle: () => void }; onSearch: () => void; trigger: RefObject<HTMLButtonElement | null> }) {
   const tabs = mod && [
     { id: '', title: 'Overview' },
     { id: 'glossary', title: 'Glossary' },
@@ -218,6 +220,11 @@ function Topbar({ mod, unit, b, onSearch, trigger }: { mod?: ModuleMeta; unit?: 
             </>
           )}
         </>
+      )}
+      {onUnit && (
+        <button type="button" className="clay-btn small lab-toggle" aria-pressed={lab.min} onClick={lab.toggle}>
+          {lab.min ? 'Show lab' : 'Hide lab'}
+        </button>
       )}
       <button ref={trigger} type="button" className="search-btn" onClick={onSearch} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Search">
         <svg className="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" /></svg>
