@@ -8,7 +8,7 @@
 .palette li span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .palette li b { font-weight: 500; font-size: 14px; }
 .palette li small { color: var(--ink2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.palette li code { font: 400 10px var(--font-mono); color: var(--ink3); }
+.palette li code { font: 400 11px var(--font-mono); color: var(--ink3); }
 .palette-empty { margin: 0; padding: 16px; color: var(--ink2); font-size: 14px; }
 .palette-foot { margin: 0; padding: 8px 14px; border-top: 1px solid var(--ln); font-size: 12px; color: var(--ink3); }
 .palette-foot kbd { margin: 0 4px 0 8px; }

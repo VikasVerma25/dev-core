@@ -21,6 +21,7 @@
 .skip { position: absolute; left: -999px; top: 0; }
 .skip:focus { left: 1rem; top: 0.5rem; z-index: 10; background: var(--s2); color: var(--ink); padding: 0.4rem 0.8rem; border-radius: var(--r-ctl); }
 .topbar .sq { margin-right: 8px; }
+main { min-height: calc(100vh - 56px); }
 main:focus { outline: none; }
 .loading { padding: 2rem; color: var(--ink2); }
 
@@ -57,7 +58,7 @@ main:focus { outline: none; }
 .drill-answer { background: none; border-left: 0; border-top: 1px solid var(--ln); color: var(--ink); padding: 10px 0 0; }
 .drill-profile { border-collapse: collapse; margin: 0.5rem 0 1rem; }
 .drill-profile th, .drill-profile td { text-align: left; padding: 8px 1rem 8px 0; border-bottom: 1px solid var(--ln); }
-.drill-profile thead th { font: 400 11px var(--font-mono); text-transform: uppercase; color: var(--ink3); }
+.drill-profile thead th { font: 400 12px var(--font-mono); text-transform: uppercase; color: var(--ink3); }
 .drill-rate { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; padding: 3px; border-radius: 9px; border: 1px solid var(--ln); background: var(--s2); box-shadow: var(--press); }
 .drill-rate legend { float: left; margin: 0 8px 0 6px; padding: 0; font-size: 13px; color: var(--ink2); }
 .drill-rate .clay-btn { height: 30px; border: 0; background: transparent; box-shadow: none; color: var(--ink); }
@@ -76,5 +77,5 @@ main:focus { outline: none; }
   .topbar { padding: 0 12px; gap: 8px; }
   .brand { font-size: 0; gap: 0; }
   .crumbs > :nth-child(3), .crumbs > :nth-child(4) { display: none; }
-  .topbar .tabs { margin-left: 0; }
+  .topbar .tabs { margin-left: 0; padding-right: 24px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); } /* fade hints that the tabs scroll */
 }

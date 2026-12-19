@@ -66,6 +66,17 @@ Read `CLAUDE.md`, `README.md` and `plan/stages/STATUS.md` before starting. Work 
   `.primary` → `--acc` background with `--on-acc` text, weight 600). `.panel` becomes flat: `--s1` background,
   1 px `--ln` border, 10 px radius, no shadow.
 
+### 1.3 UX refinements (after the first review)
+- **Routing:** `document.title` follows the route (`<unit> · DevCore`); after navigation focus moves to `#main`. A route-keyed
+  `ErrorBoundary` wraps the lazy `Suspense` so a failed chunk shows Reload / Go home. The loading text appears after 150 ms.
+- **Touch:** `@media (pointer: coarse)` raises buttons, segmented controls, rail links and radio rows to 44 px
+  (`:root` prefix in `index.css` beats per-component rules).
+- **Not colour alone:** a picked check answer carries a "✓ right" / "✗ not quite" mark; an in-progress unit tick is half-filled.
+- **Text floor:** mono labels are 12 px (11 px in the palette type badge), never 10.
+- **Scrollbars:** thin, token-coloured, global (`index.css`).
+- **No layout jumps:** the Docker overview inspector uses `contain: size`, so the map sets the row height and the content below
+  never moves when the selection changes. Stacked (≤ 1100 px) it has a fixed height.
+
 ## 2. Topic themes
 
 Add an optional `theme` to `ModuleMeta` in `src/shell/types.ts`:
@@ -108,7 +119,7 @@ export interface ModuleTheme {
 - On a unit route: a breadcrumb `■ Docker / <part> / <short unit title>` instead of the tabs (the unit has its own rail).
 - Right side: search field button (`⌘K` hint) and the theme toggle. **Search (⌘K / Ctrl+K)** is a small command palette:
   a modal `role="dialog"` with an input filtering units (title, situation), glossary terms and module pages of all
-  modules; arrow keys + Enter navigate to the hash route; Esc closes; focus returns to the trigger. Keep it under
+  modules; arrow keys + Enter navigate to the hash route; Esc closes and focus returns to the trigger; picking a result moves focus to the new page instead. An empty query lists the last visited unit first. Keep it under
   ~150 lines, no dependency. If you run short on time, ship it last (§7, phase 6).
 - Keep the skip link.
 

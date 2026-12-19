@@ -4,6 +4,7 @@ import { recordVisit } from '../engine/visits'
 import { MODULES, PLANNED_TOPICS } from '../modules'
 import Home from './Home'
 import ModuleHome from './ModuleHome'
+import { ErrorBoundary } from './ErrorBoundary'
 import { Palette } from './Palette'
 import { useTheme } from './theme'
 import type { CSSProperties, RefObject } from 'react'
@@ -33,12 +34,26 @@ export function Shell() {
   const [theme] = useTheme()
   const [searching, setSearching] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
-  const closeSearch = () => { setSearching(false); trigger.current?.focus() }
+  // Esc returns focus to the Search button; picking a result moves it to the new page instead.
+  const closeSearch = (restore = true) => {
+    setSearching(false)
+    if (restore) trigger.current?.focus()
+    else document.getElementById('main')?.focus({ preventScroll: true })
+  }
   const unitReady = !!(mod && unit && UNIT_PAGES.has(`${mod.id}/${unit.id}`))
 
+  const planned = !mod ? PLANNED_TOPICS.find((p) => p.id === a) : undefined
+  const sub = mod && b && !unit ? (b === 'glossary' ? 'Glossary' : mod.pages?.find((p) => p.id === b)?.title) : undefined
+  const label = unit?.title ?? (mod ? [sub, mod.title].filter(Boolean).join(' · ') : a === 'lab' ? 'Design lab' : planned?.title)
+
+  const first = useRef(true)
   useEffect(() => {
+    document.title = label ? `${label} · DevCore` : 'DevCore'
     if (!c) scrollTo(0, 0)
-  }, [a, b, c])
+    // Move focus to the page on navigation so keyboard and screen-reader users start at the top, not the old link.
+    if (first.current) first.current = false
+    else if (!c) document.getElementById('main')?.focus({ preventScroll: true })
+  }, [a, b, c, label])
 
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -67,7 +82,7 @@ export function Shell() {
   else if (mod && unit && unitReady) page = <UnitContext value={{ mod, unit }}>{createElement(UNIT_PAGES.get(`${mod.id}/${unit.id}`)!, { key: unit.id })}</UnitContext>
   else if (mod && unit) page = <Planned mod={mod} unit={unit} />
   else if (!mod && a && PLANNED_TOPICS.some((p) => p.id === a)) page = <PlannedTopicPage topic={PLANNED_TOPICS.find((p) => p.id === a)!} />
-  else page = <NotFound />
+  else page = <NotFound onSearch={() => setSearching(true)} />
 
   return (
     <div className="app" data-module={mod?.id} data-canvas={unit?.canvas ?? t?.canvas} style={accent as CSSProperties | undefined}>
@@ -77,10 +92,19 @@ export function Shell() {
       <Topbar mod={mod} unit={unit} b={b} onSearch={() => setSearching(true)} trigger={trigger} />
       {searching && <Palette onClose={closeSearch} />}
       <main id="main" tabIndex={-1}>
-        <Suspense fallback={<p className="loading">Loading…</p>}>{page}</Suspense>
+        <ErrorBoundary key={`${a}/${b}`}>
+          <Suspense fallback={<Loading />}>{page}</Suspense>
+        </ErrorBoundary>
       </main>
     </div>
   )
+}
+
+// Shown only after a short wait, so fast loads don't flash text.
+function Loading() {
+  const [show, setShow] = useState(false)
+  useEffect(() => { const t = setTimeout(() => setShow(true), 150); return () => clearTimeout(t) }, [])
+  return show ? <p className="loading" role="status">Loading…</p> : null
 }
 
 function Planned({ mod, unit }: { mod: ModuleMeta; unit: UnitMeta }) {
@@ -109,6 +133,9 @@ function Glossary({ mod, focus }: { mod: ModuleMeta; focus?: string }) {
         <span className="sr-only">Filter terms</span>
         <input type="search" placeholder="Filter terms…" value={q} onChange={(e) => setQ(e.target.value)} />
       </label>
+      <p className="sr-only" role="status">{entries.length} terms</p>
+      {q && <p className="mono-line">{entries.length} of {Object.keys(mod.glossary).length} terms</p>}
+      {entries.length === 0 && <p>No terms match “{q}”. <button type="button" className="clay-btn small" onClick={() => setQ('')}>Clear filter</button></p>}
       <dl className="glossary">
         {entries.map(([id, e]) => (
           <div key={id} id={`term-${id}`} className="gl-entry" data-focus={focus === id || undefined}>
@@ -126,11 +153,16 @@ function Glossary({ mod, focus }: { mod: ModuleMeta; focus?: string }) {
   )
 }
 
-function NotFound() {
+function NotFound({ onSearch }: { onSearch: () => void }) {
   return (
     <div className="page">
       <h1>Not found</h1>
-      <p><a href="#/">Go home</a></p>
+      <p className="lead">Nothing lives at this address.</p>
+      <p>
+        <button type="button" className="clay-btn primary" onClick={onSearch}>Search units and terms</button>{' '}
+        <a href="#/">Go home</a>
+        {MODULES.map((m) => <span key={m.id}> · <a href={`#/${m.id}`}>{m.title}</a></span>)}
+      </p>
     </div>
   )
 }

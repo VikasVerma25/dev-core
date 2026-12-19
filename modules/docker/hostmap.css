@@ -1,4 +1,4 @@
-.mechanism { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.mechanism { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: stretch; }
 .hostmap { margin: 0; padding: 12px; background-color: var(--s1); background-image: radial-gradient(var(--ln2) 1px, transparent 1px); background-size: 20px 20px; border: 1px solid var(--ln); border-radius: var(--r-canvas); }
 .hostmap svg { width: 100%; height: auto; display: block; }
 .hm-host { fill: var(--bg); stroke: var(--ln2); stroke-width: 1.5; }
@@ -17,7 +17,9 @@
 .hm-key.draft::before { border-color: var(--acc); background: var(--acc-bg); }
 .hm-key.planned::before { border-style: dashed; }
 
-.hm-inspector { background: var(--s1); border: 1px solid var(--ln); border-radius: var(--r-canvas); overflow: hidden; }
+/* size containment: the inspector doesn't count towards the row height, so the map sets it and the page below
+   (The route) stays put whichever part is selected. Taller content scrolls inside. */
+.hm-inspector { background: var(--s1); border: 1px solid var(--ln); border-radius: var(--r-canvas); overflow-y: auto; contain: size; }
 .hm-insp-head { padding: 18px 20px 16px; border-bottom: 1px solid var(--ln); }
 .hm-insp-head .mono-line { color: var(--acc); }
 .hm-insp-title { font-size: 32px; line-height: 1.05; margin: 8px 0 6px; }
@@ -33,4 +35,8 @@
 .hm-insp-other { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--ink); text-decoration: none; padding-top: 10px; border-top: 1px solid var(--ln); }
 .hm-insp-other small { font: 400 11px var(--font-mono); color: var(--ink3); text-align: right; }
 
-@media (max-width: 1100px) { .mechanism { grid-template-columns: minmax(0, 1fr); } }
+/* Stacked: the inspector sits under the map, so give it a fixed height instead of containment */
+@media (max-width: 1100px) {
+  .mechanism { grid-template-columns: minmax(0, 1fr); }
+  .hm-inspector { contain: none; height: 26rem; }
+}

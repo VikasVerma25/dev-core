@@ -7,7 +7,7 @@
 .mod-stats { display: flex; gap: 32px; margin: 0; }
 .mod-stats div { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; }
 .mod-stats dd { margin: 0; font-size: 40px; line-height: 1; }
-.mod-stats dt { font: 400 11px var(--font-mono); color: var(--ink3); }
+.mod-stats dt { font: 400 12px var(--font-mono); color: var(--ink3); }
 
 .legend .k::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; background: var(--ln2); }
 .legend .k.proved::before { background: var(--hit); }
@@ -22,14 +22,14 @@
 .station[data-state='done'] .st-rail span { background: var(--hit); border-color: var(--hit); }
 .station[data-state='done'] .st-rail::before { background: var(--hit); }
 .station[data-state='now'] .st-rail span { background: var(--acc); border-color: var(--acc); }
-.st-needs { font: 400 11px/1.4 var(--font-mono); color: var(--ink3); }
+.st-needs { font: 400 12px/1.4 var(--font-mono); color: var(--ink3); }
 .station h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
 .station ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .station li a { display: flex; flex-direction: column; gap: 6px; padding: 8px 8px; margin: 0 -8px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 13.5px; line-height: 1.35; }
 .station li a:hover { background: var(--s1); }
 .station li[data-current] a { background: var(--acc-bg); }
 .station li[data-status='planned'] a { color: var(--ink3); }
-.station small { font: 400 11px var(--font-mono); color: var(--ink3); }
+.station small { font: 400 12px var(--font-mono); color: var(--ink3); }
 .ticks { display: flex; gap: 3px; }
 .ticks i { width: 18px; height: 3px; border-radius: 2px; background: var(--ln2); }
 .ticks i[data-proved] { background: var(--hit); }
